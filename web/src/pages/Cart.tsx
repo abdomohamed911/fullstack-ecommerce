@@ -3,7 +3,7 @@ import { formatMoney } from "../api/client";
 import { useCart } from "../context/CartContext";
 
 export function Cart() {
-  const { lines, total, setQuantity, remove } = useCart();
+  const { lines, total, setQuantity, remove, keyFor } = useCart();
   const navigate = useNavigate();
 
   if (lines.length === 0) {
@@ -20,31 +20,37 @@ export function Cart() {
     <section className="page">
       <h1>Cart</h1>
       <ul className="cart-list">
-        {lines.map((line) => (
-          <li className="cart-row" key={line.productId}>
-            <div className="cart-item">
-              <Link to={`/product/${line.slug}`}>{line.name}</Link>
-              <p className="cart-meta">{formatMoney(line.unitPrice)} each</p>
-            </div>
-            <div className="cart-qty">
-              <label className="label" htmlFor={`qty-${line.productId}`}>
-                Quantity
-              </label>
-              <input
-                id={`qty-${line.productId}`}
-                type="number"
-                min={0}
-                value={line.quantity}
-                onChange={(event) => setQuantity(line.productId, Number(event.target.value) || 0)}
-              />
-            </div>
-            <p className="cart-line-total">{formatMoney(line.unitPrice * line.quantity)}</p>
-            <button type="button" className="btn btn-quiet" onClick={() => remove(line.productId)}>
-              Remove
-              <span className="sr-only"> {line.name}</span>
-            </button>
-          </li>
-        ))}
+        {lines.map((line) => {
+          const key = keyFor(line);
+          return (
+            <li className="cart-row" key={key}>
+              <div className="cart-item">
+                <Link to={`/product/${line.slug}`}>{line.name}</Link>
+                <p className="cart-meta">
+                  {line.variant ? `${line.variant} · ` : ""}
+                  {formatMoney(line.unitPrice)} each
+                </p>
+              </div>
+              <div className="cart-qty">
+                <label className="label" htmlFor={`qty-${key}`}>
+                  Quantity
+                </label>
+                <input
+                  id={`qty-${key}`}
+                  type="number"
+                  min={0}
+                  value={line.quantity}
+                  onChange={(event) => setQuantity(key, Number(event.target.value) || 0)}
+                />
+              </div>
+              <p className="cart-line-total">{formatMoney(line.unitPrice * line.quantity)}</p>
+              <button type="button" className="btn btn-quiet" onClick={() => remove(key)}>
+                Remove
+                <span className="sr-only"> {line.name}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <div className="cart-summary">

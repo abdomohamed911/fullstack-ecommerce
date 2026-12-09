@@ -4,8 +4,10 @@ import {
   addLine,
   cartCount,
   cartTotal,
+  lineKey,
   removeLine,
   setLineQuantity,
+  type AddOptions,
   type CartLine,
 } from "../lib/cart";
 
@@ -13,10 +15,11 @@ interface CartContextValue {
   lines: CartLine[];
   count: number;
   total: number;
-  add: (product: Product, quantity?: number) => void;
-  setQuantity: (productId: string, quantity: number) => void;
-  remove: (productId: string) => void;
+  add: (product: Product, options?: AddOptions) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
+  keyFor: typeof lineKey;
 }
 
 const STORAGE_KEY = "storefront.cart";
@@ -40,22 +43,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines]);
 
-  const add = useCallback((product: Product, quantity = 1) => {
-    setLines((current) => addLine(current, product, quantity));
+  const add = useCallback((product: Product, options: AddOptions = {}) => {
+    setLines((current) => addLine(current, product, options));
   }, []);
 
-  const setQuantity = useCallback((productId: string, quantity: number) => {
-    setLines((current) => setLineQuantity(current, productId, quantity));
+  const setQuantity = useCallback((key: string, quantity: number) => {
+    setLines((current) => setLineQuantity(current, key, quantity));
   }, []);
 
-  const remove = useCallback((productId: string) => {
-    setLines((current) => removeLine(current, productId));
+  const remove = useCallback((key: string) => {
+    setLines((current) => removeLine(current, key));
   }, []);
 
   const clear = useCallback(() => setLines([]), []);
 
   const value = useMemo(
-    () => ({ lines, count: cartCount(lines), total: cartTotal(lines), add, setQuantity, remove, clear }),
+    () => ({ lines, count: cartCount(lines), total: cartTotal(lines), add, setQuantity, remove, clear, keyFor: lineKey }),
     [lines, add, setQuantity, remove, clear],
   );
 

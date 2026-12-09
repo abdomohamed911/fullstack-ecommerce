@@ -132,7 +132,7 @@ cd api && npm test
 | `tests/orders.test.ts` | server-side pricing, stock decrement, refusing to oversell, unknown product, validation, per-user order isolation, admin status changes |
 | `tests/cache.test.ts` | the in-memory cache: TTL expiry, prefix deletion |
 
-The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
+The frontend suite is 25 tests. The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
 its logic is unit-tested with Vitest:
 
 ```bash
@@ -141,7 +141,7 @@ cd web && npm test
 
 | File | Covers |
 | --- | --- |
-| `tests/cart.test.ts` | merging a repeat add, clamping to stock, removing at zero, unit counts, totals without floating point drift |
+| `tests/cart.test.ts` | merging a repeat add, clamping to stock, removing at zero, separate lines per variant, size price differences, unit counts, totals without floating point drift |
 | `tests/mock-api.test.ts` | pagination, category filter, search across names and tags, sorting, 404 on a missing item, 401 before sign-in, pricing and stock decrement on order, refusing to oversell |
 
 There are no component or browser tests yet.
@@ -217,6 +217,14 @@ GitHub Pages serves. The mock keeps the API's rules: prices come from the catalo
 cannot go below zero, and signing in is required before checkout. It demonstrates the
 interface, not the backend.
 
+The storefront covers the parts a shopper actually uses: a draggable 3D view of each product
+(`@react-three/fiber`, built from primitives per product family, with lighting, contact shadows and
+a colour that follows the swatch you pick), scroll reveals on the landing page, category tiles that
+filter the grid, search, category and price filters, sorting, product pages with colour and size
+variants, sample reviews and related items, a cart that keeps quantities and survives a reload,
+saved items, and a three-step checkout (address, card, review) ending on an order confirmation.
+Card details are typed into the page and never sent; payment is not implemented.
+
 The demo catalogue is 18 hand-written items in `web/src/data/catalogue.ts`, and the product
 illustrations are inline SVG drawn in `web/src/components/ItemArt.tsx`, one line-art style for the
 whole shop, so nothing depends on stock photography or an image host. The seeded API catalogue is
@@ -228,7 +236,10 @@ cd web && npm run build:demo
 
 ## Known limits
 
-- No payments. Checkout creates an order in `pending`; no payment provider is wired in.
+- No payments. Checkout takes address and card details as a form, creates an order in `pending`,
+  and never sends the card anywhere; there is no provider integration.
+- The 3D models are built from three.js primitives per product family, not scanned meshes.
+- Reviews are sample text written for the catalogue; there is no review submission.
 - Single currency, and no tax or shipping calculation; the total is the sum of line prices.
 - The JWT lives in `localStorage`, which is simple but readable by any script on the page. An
   httpOnly cookie with CSRF protection is the safer choice for a real store.

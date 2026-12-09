@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import { api, type ProductList } from "../api/client";
+import { Link, useSearchParams } from "react-router-dom";
+import { api, type Product, type ProductList } from "../api/client";
 import { ProductCard } from "../components/ProductCard";
+import { ProductStage } from "../components/three/ProductStage";
+import { useReveal } from "../hooks/useReveal";
+
+const CATEGORY_BLURB: Record<string, string> = {
+  Kitchen: "Cast iron, carbon steel, stoneware.",
+  Desk: "Oak, felt, brass.",
+  Bags: "Waxed canvas and bridle leather.",
+  Outdoors: "Wool, ash, enamel.",
+};
 
 const PAGE_SIZE = 12;
 
@@ -12,9 +22,15 @@ const SORTS = [
 ];
 
 export function Home() {
+  const [searchParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const [hero, setHero] = useState<Product | null>(null);
+  const [fresh, setFresh] = useState<Product[]>([]);
+  const heroRef = useReveal<HTMLDivElement>();
+  const freshRef = useReveal<HTMLDivElement>();
+  const shopRef = useReveal<HTMLDivElement>();
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -22,6 +38,17 @@ export function Home() {
   const [data, setData] = useState<ProductList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api
+      .getProduct("no-4-cast-iron-skillet")
+      .then((result) => setHero(result.product))
+      .catch(() => setHero(null));
+    api
+      .listProducts({ limit: 4, sort: "newest" })
+      .then((result) => setFresh(result.items))
+      .catch(() => setFresh([]));
+  }, []);
 
   useEffect(() => {
     api
@@ -68,7 +95,82 @@ export function Home() {
   }
 
   return (
-    <section className="listing">
+    <>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-copy reveal" ref={heroRef}>
+          <p className="eyebrow">Halden · small-batch goods</p>
+          <h1 id="hero-title">
+            Things you keep
+            <br />
+            for twenty years.
+          </h1>
+          <p className="hero-lede">
+            Cast iron, waxed canvas, wool and brass. Eighteen pieces for the kitchen, the desk and the
+            trail, made to be repaired rather than replaced.
+          </p>
+          <div className="hero-actions">
+            <a className="btn btn-primary" href="#shop">
+              Shop the catalogue
+            </a>
+            <Link className="btn" to="/product/no-4-cast-iron-skillet">
+              Look at the No. 4 skillet
+            </Link>
+          </div>
+          <dl className="hero-facts">
+            <div>
+              <dt>Made in</dt>
+              <dd>Small batches</dd>
+            </div>
+            <div>
+              <dt>Repairs</dt>
+              <dd>Free, for life</dd>
+            </div>
+            <div>
+              <dt>Ships</dt>
+              <dd>Within 2 days</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="hero-stage">
+          {hero?.art ? <ProductStage art={hero.art} colour="#26262a" spin={0.22} interactive /> : null}
+          <p className="hero-caption">
+            <span>No. 4 Cast Iron Skillet</span>
+            <span className="mono">$68.00</span>
+          </p>
+        </div>
+      </section>
+
+      <section className="fresh reveal" aria-labelledby="fresh-title" ref={freshRef}>
+        <div className="section-head">
+          <h2 id="fresh-title">New this month</h2>
+          <a href="#shop">All eighteen pieces</a>
+        </div>
+        <div className="grid">
+          {fresh.map((item) => (
+            <ProductCard key={item._id} product={item} />
+          ))}
+        </div>
+      </section>
+
+      <section className="category-strip" aria-label="Categories">
+        {["Kitchen", "Desk", "Bags", "Outdoors"].map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="category-tile"
+            onClick={() => {
+              setCategory(name);
+              setPage(1);
+              document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            <span className="category-name">{name}</span>
+            <span className="category-blurb">{CATEGORY_BLURB[name]}</span>
+          </button>
+        ))}
+      </section>
+
+      <section className="listing reveal" id="shop" ref={shopRef}>
       <div className="listing-head">
         <h1>Catalogue</h1>
         <p className="listing-note">
@@ -199,6 +301,7 @@ export function Home() {
           </button>
         </nav>
       ) : null}
-    </section>
+      </section>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import {
   addLine,
   cartCount,
   cartTotal,
+  lineKey,
   removeLine,
   setLineQuantity,
   toCents,
@@ -49,7 +50,7 @@ describe("toCents", () => {
 
 describe("addLine", () => {
   it("adds a product that is not in the cart", () => {
-    const lines = addLine([], product(), 2);
+    const lines = addLine([], product(), { quantity: 2 });
     expect(lines).toHaveLength(1);
     expect(lines[0]?.quantity).toBe(2);
     expect(lines[0]?.unitPrice).toBe(18);
@@ -63,40 +64,67 @@ describe("addLine", () => {
   });
 
   it("never exceeds the stock the product reports", () => {
-    const lines = addLine([], product({ stock: 3 }), 5);
+    const lines = addLine([], product({ stock: 3 }), { quantity: 5 });
     expect(lines[0]?.quantity).toBe(3);
 
-    const again = addLine(lines, product({ stock: 3 }), 5);
+    const again = addLine(lines, product({ stock: 3 }), { quantity: 5 });
     expect(again[0]?.quantity).toBe(3);
   });
 
   it("treats a fractional quantity as a whole number and never below one", () => {
-    expect(addLine([], product(), 2.7)[0]?.quantity).toBe(2);
-    expect(addLine([], product(), 0)[0]?.quantity).toBe(1);
+    expect(addLine([], product(), { quantity: 2.7 })[0]?.quantity).toBe(2);
+    expect(addLine([], product(), { quantity: 0 })[0]?.quantity).toBe(1);
   });
 });
 
 describe("setLineQuantity", () => {
   it("sets an explicit quantity", () => {
-    const lines = setLineQuantity([line()], "demo-1", 4);
+    const lines = setLineQuantity([line()], lineKey(line()), 4);
     expect(lines[0]?.quantity).toBe(4);
   });
 
   it("removes the line when the quantity reaches zero", () => {
-    expect(setLineQuantity([line()], "demo-1", 0)).toEqual([]);
-    expect(setLineQuantity([line()], "demo-1", -2)).toEqual([]);
+    expect(setLineQuantity([line()], lineKey(line()), 0)).toEqual([]);
+    expect(setLineQuantity([line()], lineKey(line()), -2)).toEqual([]);
   });
 
   it("leaves other lines alone", () => {
-    const lines = setLineQuantity([line(), line({ productId: "demo-2", quantity: 3 })], "demo-1", 2);
+    const lines = setLineQuantity([line(), line({ productId: "demo-2", quantity: 3 })], lineKey(line()), 2);
     expect(lines.map((entry) => entry.quantity)).toEqual([2, 3]);
   });
 });
 
 describe("removeLine", () => {
   it("drops the matching line only", () => {
-    const lines = removeLine([line(), line({ productId: "demo-2" })], "demo-1");
+    const lines = removeLine([line(), line({ productId: "demo-2" })], lineKey(line()));
     expect(lines.map((entry) => entry.productId)).toEqual(["demo-2"]);
+  });
+});
+
+describe("variants", () => {
+  it("keeps two variants of the same product as separate lines", () => {
+    const lines = addLine([], product(), { variant: "Sand / Small", unitPrice: 18 });
+    const both = addLine(lines, product(), { variant: "Slate / Large", unitPrice: 24 });
+    expect(both).toHaveLength(2);
+    expect(both.map((entry) => entry.unitPrice)).toEqual([18, 24]);
+  });
+
+  it("merges a repeat add of the same variant", () => {
+    const once = addLine([], product(), { variant: "Sand / Small" });
+    const twice = addLine(once, product(), { variant: "Sand / Small" });
+    expect(twice).toHaveLength(1);
+    expect(twice[0]?.quantity).toBe(2);
+  });
+
+  it("carries a size price difference into the line total", () => {
+    const lines = addLine([], product(), { variant: "Slate / Large", unitPrice: 24, quantity: 2 });
+    expect(cartTotal(lines)).toBe(48);
+  });
+
+  it("removes only the variant that was asked for", () => {
+    const lines = [line({ variant: "Sand" }), line({ variant: "Slate" })];
+    const left = removeLine(lines, lineKey({ productId: "demo-1", variant: "Slate" }));
+    expect(left.map((entry) => entry.variant)).toEqual(["Sand"]);
   });
 });
 

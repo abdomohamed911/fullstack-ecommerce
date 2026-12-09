@@ -1,10 +1,12 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export function NavBar() {
   const { user, logout } = useAuth();
   const { count } = useCart();
+  const { count: saved } = useWishlist();
 
   return (
     <header className="site-header">
@@ -14,6 +16,9 @@ export function NavBar() {
       <nav className="site-nav" aria-label="Main">
         <NavLink to="/" end>
           Catalogue
+        </NavLink>
+        <NavLink to="/wishlist">
+          Saved{saved > 0 ? <span className="nav-count">{saved}</span> : null}
         </NavLink>
         <NavLink to="/cart">
           Cart{count > 0 ? <span className="nav-count">{count}</span> : null}

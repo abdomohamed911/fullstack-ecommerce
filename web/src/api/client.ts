@@ -1,4 +1,4 @@
-import type { ArtKey } from "../data/catalogue";
+import type { ArtKey, ColourOption, Review, SizeOption } from "../data/catalogue";
 
 export interface Product {
   _id: string;
@@ -14,6 +14,10 @@ export interface Product {
   imageUrl: string;
   /** Present on the static demo build, which draws the goods instead of loading photos. */
   art?: ArtKey;
+  material?: string;
+  colours?: ColourOption[];
+  sizes?: SizeOption[];
+  reviews?: Review[];
   tags: string[];
 }
 

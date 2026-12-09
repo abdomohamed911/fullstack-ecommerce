@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { formatMoney, type Product } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { ItemArt } from "./ItemArt";
+import { WishButton } from "./WishButton";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
@@ -12,6 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
       <Link className="card-art" to={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
         {product.art ? <ItemArt art={product.art} /> : <img src={product.imageUrl} alt="" loading="lazy" />}
       </Link>
+      <WishButton product={product} compact />
       <div className="card-body">
         <p className="card-category">{product.category}</p>
         <h3 className="card-name">

@@ -30,6 +30,10 @@ function buildCatalogue(): Product[] {
     rating: 0,
     imageUrl: "",
     art: item.art,
+    material: item.material,
+    colours: item.colours,
+    sizes: item.sizes,
+    reviews: item.reviews,
     tags: item.tags,
   }));
 }

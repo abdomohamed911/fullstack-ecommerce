@@ -28,6 +28,24 @@ export type ArtKey =
   | "stool"
   | "cup";
 
+export interface ColourOption {
+  name: string;
+  hex: string;
+}
+
+export interface SizeOption {
+  name: string;
+  priceDelta: number;
+}
+
+export interface Review {
+  author: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+}
+
 export interface CatalogueItem {
   slug: string;
   name: string;
@@ -37,7 +55,22 @@ export interface CatalogueItem {
   art: ArtKey;
   stock: number;
   tags: string[];
+  material: string;
+  colours: ColourOption[];
+  sizes: SizeOption[];
+  reviews: Review[];
 }
+
+const INK: ColourOption = { name: "Ink", hex: "#26262a" };
+const CREAM: ColourOption = { name: "Cream", hex: "#e7dfcd" };
+const WALNUT: ColourOption = { name: "Walnut", hex: "#6b4a33" };
+const OAK: ColourOption = { name: "Oak", hex: "#b08a5a" };
+const BRASS: ColourOption = { name: "Brass", hex: "#b08d57" };
+const RUST: ColourOption = { name: "Rust", hex: "#9b4a2b" };
+const OLIVE: ColourOption = { name: "Olive", hex: "#5c6144" };
+const CHARCOAL: ColourOption = { name: "Charcoal", hex: "#3b3d40" };
+const NATURAL: ColourOption = { name: "Natural", hex: "#d9cfba" };
+const TAN: ColourOption = { name: "Tan", hex: "#a97c50" };
 
 export const CATALOGUE: CatalogueItem[] = [
   {
@@ -50,6 +83,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "skillet",
     stock: 14,
     tags: ["cast iron", "10 in", "oven safe"],
+    material: "Cast iron",
+    colours: [INK, CREAM],
+    sizes: [{ name: "8 in", priceDelta: -12 }, { name: "10 in", priceDelta: 0 }, { name: "12 in", priceDelta: 16 }],
+    reviews: [
+      { author: "Omar H.", rating: 5, date: "2026-11-02", title: "Weeknight workhorse", body: "Heavy in the right way. Two rounds of seasoning and eggs slide." },
+      { author: "Nadia S.", rating: 4, date: "2026-10-19", title: "Handle gets hot", body: "Cooks evenly on the hob and in the oven. Use a cloth on the handle." },
+    ],
   },
   {
     slug: "carbon-steel-chef-knife",
@@ -60,6 +100,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "knife",
     stock: 9,
     tags: ["8 in", "full tang", "hand wash"],
+    material: "AUS-10 steel, pakkawood",
+    colours: [WALNUT, INK],
+    sizes: [{ name: "6 in", priceDelta: -18 }, { name: "8 in", priceDelta: 0 }, { name: "10 in", priceDelta: 24 }],
+    reviews: [
+      { author: "Yusuf A.", rating: 5, date: "2026-11-08", title: "Holds an edge", body: "Sharpened it once in two months of daily cooking. Balanced at the bolster." },
+      { author: "Clara M.", rating: 4, date: "2026-09-30", title: "Heavier than expected", body: "Cuts cleanly, but I reach for the 6 inch on onions." },
+    ],
   },
   {
     slug: "stoneware-pour-over-set",
@@ -70,6 +117,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "pourOver",
     stock: 11,
     tags: ["600 ml", "#2 filter", "dishwasher safe"],
+    material: "Matte stoneware",
+    colours: [CREAM, CHARCOAL],
+    sizes: [{ name: "400 ml", priceDelta: -8 }, { name: "600 ml", priceDelta: 0 }],
+    reviews: [
+      { author: "Hana K.", rating: 5, date: "2026-10-27", title: "Even extraction", body: "The ribs inside the dripper keep the filter off the wall and the brew is consistent." },
+      { author: "Tomas R.", rating: 4, date: "2026-09-22", title: "Carafe is heavy", body: "Good heat retention. Rinse it first or the first cup is cool." },
+    ],
   },
   {
     slug: "walnut-cutting-board",
@@ -81,6 +135,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "board",
     stock: 6,
     tags: ["end grain", "40 x 28 cm", "oil monthly"],
+    material: "End-grain walnut",
+    colours: [WALNUT],
+    sizes: [{ name: "Small, 30 x 22 cm", priceDelta: -18 }, { name: "Medium, 40 x 28 cm", priceDelta: 0 }, { name: "Large, 50 x 35 cm", priceDelta: 26 }],
+    reviews: [
+      { author: "Sara E.", rating: 5, date: "2026-11-11", title: "Kind to knives", body: "End grain does not dull the edge. Oiled it once and it has stayed dark." },
+      { author: "Peter L.", rating: 4, date: "2026-10-04", title: "Needs care", body: "Beautiful board, but it has to be dried upright or it cups." },
+    ],
   },
   {
     slug: "enamel-mug",
@@ -92,6 +153,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "mug",
     stock: 40,
     tags: ["350 ml", "enamel", "camp safe"],
+    material: "Enamel over steel",
+    colours: [CREAM, INK, RUST],
+    sizes: [{ name: "350 ml", priceDelta: 0 }, { name: "500 ml", priceDelta: 5 }],
+    reviews: [
+      { author: "Mariam T.", rating: 5, date: "2026-11-15", title: "Lives in my bag", body: "Chipped at the rim in week one, exactly as the listing says. Still going." },
+      { author: "Jonas B.", rating: 4, date: "2026-10-08", title: "Thin walls", body: "Coffee cools quickly, which suits me. Handle is small for big hands." },
+    ],
   },
   {
     slug: "linen-tea-towels",
@@ -103,6 +171,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "towel",
     stock: 22,
     tags: ["set of 2", "100% linen", "50 x 70 cm"],
+    material: "Stonewashed linen",
+    colours: [NATURAL, CHARCOAL, OLIVE],
+    sizes: [{ name: "Pair", priceDelta: 0 }, { name: "Set of four", priceDelta: 18 }],
+    reviews: [
+      { author: "Iman F.", rating: 5, date: "2026-10-21", title: "Actually dries", body: "Linen does the job cotton leaves wet. Softer after three washes." },
+      { author: "Ruth D.", rating: 4, date: "2026-09-12", title: "Creases", body: "No ironing in this house, so it stays crumpled. Fine by me." },
+    ],
   },
   {
     slug: "oak-monitor-riser",
@@ -114,6 +189,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "riser",
     stock: 8,
     tags: ["white oak", "55 x 24 cm", "9 cm rise"],
+    material: "Solid white oak",
+    colours: [OAK, WALNUT],
+    sizes: [{ name: "Low, 7 cm", priceDelta: -10 }, { name: "Standard, 9 cm", priceDelta: 0 }, { name: "Tall, 12 cm", priceDelta: 12 }],
+    reviews: [
+      { author: "Karim S.", rating: 5, date: "2026-11-05", title: "Screen at eye level", body: "Shoulders stopped aching in a week. The shelf takes a full keyboard." },
+      { author: "Lena P.", rating: 4, date: "2026-10-15", title: "Slight wobble", body: "Solid piece, but the felt pads need replacing on a glass desk." },
+    ],
   },
   {
     slug: "brass-desk-lamp",
@@ -125,6 +207,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "lamp",
     stock: 4,
     tags: ["brass", "E27", "inline switch"],
+    material: "Patinated brass",
+    colours: [BRASS, INK],
+    sizes: [{ name: "Small", priceDelta: -18 }, { name: "Medium", priceDelta: 0 }],
+    reviews: [
+      { author: "Adel M.", rating: 5, date: "2026-11-09", title: "Warm pool of light", body: "Brass has darkened nicely. The switch is where your hand expects it." },
+      { author: "Sofia G.", rating: 4, date: "2026-09-25", title: "Bulb not included", body: "Worth knowing: buy an E27 bulb with it. Shade throws light to one side." },
+    ],
   },
   {
     slug: "grid-notebook-a5",
@@ -135,6 +224,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "notebook",
     stock: 31,
     tags: ["A5", "dot grid", "192 pages"],
+    material: "100 gsm paper",
+    colours: [INK, RUST, OLIVE],
+    sizes: [{ name: "A6", priceDelta: -4 }, { name: "A5", priceDelta: 0 }, { name: "A4", priceDelta: 7 }],
+    reviews: [
+      { author: "Nour A.", rating: 5, date: "2026-11-13", title: "Opens flat", body: "Sewn binding means no fight to keep the page open. Paper takes fountain ink." },
+      { author: "Dana W.", rating: 4, date: "2026-10-01", title: "Dots are faint", body: "Subtle grid, which I like, but not for anyone who needs strong guides." },
+    ],
   },
   {
     slug: "felt-desk-mat",
@@ -146,6 +242,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "mat",
     stock: 17,
     tags: ["wool felt", "80 x 40 cm", "stitched edge"],
+    material: "Wool felt",
+    colours: [CHARCOAL, NATURAL, OLIVE],
+    sizes: [{ name: "60 x 35 cm", priceDelta: -8 }, { name: "80 x 40 cm", priceDelta: 0 }],
+    reviews: [
+      { author: "Bilal K.", rating: 5, date: "2026-11-07", title: "Quiet keyboard", body: "Took the clatter out of a mechanical board. Edge stitching has held." },
+      { author: "Emma C.", rating: 4, date: "2026-09-18", title: "Collects dust", body: "Wool grabs every crumb. Shake it out weekly and it looks new." },
+    ],
   },
   {
     slug: "mechanical-pencil-05",
@@ -157,6 +260,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "pencil",
     stock: 25,
     tags: ["0.5 mm", "brass", "refillable"],
+    material: "Brass",
+    colours: [BRASS, INK],
+    sizes: [{ name: "0.5 mm", priceDelta: 0 }, { name: "0.7 mm", priceDelta: 0 }],
+    reviews: [
+      { author: "Hassan R.", rating: 5, date: "2026-10-30", title: "No wobble", body: "The sleeve does not rattle like the plastic one it replaced." },
+      { author: "Ivy N.", rating: 4, date: "2026-09-14", title: "Weighty", body: "Lovely to draw with, tiring to write a long page." },
+    ],
   },
   {
     slug: "waxed-canvas-tote",
@@ -168,6 +278,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "tote",
     stock: 7,
     tags: ["18 oz canvas", "leather handles", "38 x 34 cm"],
+    material: "18 oz waxed canvas",
+    colours: [OLIVE, CHARCOAL, TAN],
+    sizes: [{ name: "Standard", priceDelta: 0 }, { name: "Large", priceDelta: 22 }],
+    reviews: [
+      { author: "Mona S.", rating: 5, date: "2026-11-12", title: "Takes a laptop and lunch", body: "Stiff at first, softens into shape. Rain beads off it." },
+      { author: "Gareth T.", rating: 4, date: "2026-10-06", title: "No inner pocket", body: "Wax marks the first week. After that it is a good bag." },
+    ],
   },
   {
     slug: "leather-card-wallet",
@@ -179,6 +296,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "wallet",
     stock: 13,
     tags: ["veg-tanned", "4 slots", "saddle-stitched"],
+    material: "Vegetable-tanned leather",
+    colours: [TAN, INK],
+    sizes: [{ name: "Four slots", priceDelta: 0 }, { name: "Six slots", priceDelta: 9 }],
+    reviews: [
+      { author: "Layla H.", rating: 5, date: "2026-11-03", title: "Slim", body: "Four cards and a note, no bulk in a front pocket. Tan has gone honey coloured." },
+      { author: "Owen F.", rating: 4, date: "2026-09-29", title: "Stiff at first", body: "Took two weeks to give. Stitching is even." },
+    ],
   },
   {
     slug: "weekender-duffel",
@@ -190,6 +314,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "duffel",
     stock: 2,
     tags: ["45 l", "waxed canvas", "detachable strap"],
+    material: "Waxed canvas, leather base",
+    colours: [OLIVE, TAN],
+    sizes: [{ name: "35 l", priceDelta: -25 }, { name: "45 l", priceDelta: 0 }],
+    reviews: [
+      { author: "Rami D.", rating: 5, date: "2026-11-10", title: "Cabin sized at 45 l", body: "Two nights of clothes fit with room for shoes. Strap is comfortable." },
+      { author: "Ana V.", rating: 4, date: "2026-10-12", title: "Heavy empty", body: "Built like a tent, which is the point, but it weighs before you pack." },
+    ],
   },
   {
     slug: "wool-camp-blanket",
@@ -201,6 +332,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "blanket",
     stock: 5,
     tags: ["200 x 140 cm", "recycled wool", "whipstitched"],
+    material: "Recycled wool",
+    colours: [CHARCOAL, RUST, NATURAL],
+    sizes: [{ name: "140 x 100 cm", priceDelta: -30 }, { name: "200 x 140 cm", priceDelta: 0 }],
+    reviews: [
+      { author: "Tarek B.", rating: 5, date: "2026-11-14", title: "Warm on cold ground", body: "Sat on it in the desert at 4 degrees and stayed warm through the night." },
+      { author: "Hilde J.", rating: 4, date: "2026-09-20", title: "Itchy against skin", body: "Fine over clothes or as a layer. Sheds a little at first." },
+    ],
   },
   {
     slug: "canvas-rucksack",
@@ -212,6 +350,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "rucksack",
     stock: 6,
     tags: ["30 l", "waxed canvas", "padded back"],
+    material: "Waxed canvas",
+    colours: [OLIVE, CHARCOAL],
+    sizes: [{ name: "20 l", priceDelta: -20 }, { name: "30 l", priceDelta: 0 }],
+    reviews: [
+      { author: "Samir E.", rating: 5, date: "2026-11-06", title: "Carries well", body: "Padded back does its job on a long walk. Flap keeps rain out." },
+      { author: "Kate O.", rating: 4, date: "2026-10-02", title: "Few compartments", body: "One big space plus two pockets. Packing cubes help." },
+    ],
   },
   {
     slug: "folding-camp-stool",
@@ -222,6 +367,13 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "stool",
     stock: 0,
     tags: ["ash frame", "32 cm", "folds flat"],
+    material: "Ash and canvas",
+    colours: [NATURAL, OLIVE],
+    sizes: [{ name: "One", priceDelta: 0 }, { name: "Pair", priceDelta: 46 }],
+    reviews: [
+      { author: "Yara L.", rating: 4, date: "2026-10-25", title: "Folds flat", body: "Slides behind a car seat. Not for long dinners, but fine for a fire." },
+      { author: "Miles A.", rating: 4, date: "2026-09-16", title: "Light but stable", body: "Held 95 kg without complaint on soft ground." },
+    ],
   },
   {
     slug: "enamel-camp-cup",
@@ -232,5 +384,12 @@ export const CATALOGUE: CatalogueItem[] = [
     art: "cup",
     stock: 45,
     tags: ["300 ml", "enamel", "140 g"],
+    material: "Enamel over steel",
+    colours: [CREAM, INK, RUST],
+    sizes: [{ name: "300 ml", priceDelta: 0 }, { name: "450 ml", priceDelta: 4 }],
+    reviews: [
+      { author: "Ziad N.", rating: 5, date: "2026-11-04", title: "Weighs nothing", body: "Packed for a week of hiking and forgot it was there." },
+      { author: "Rana K.", rating: 4, date: "2026-09-27", title: "Hot rim", body: "No handle, so mind your fingers. Chips like the mug does." },
+    ],
   },
 ];
