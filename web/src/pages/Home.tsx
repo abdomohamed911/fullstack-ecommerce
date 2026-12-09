@@ -6,6 +6,7 @@ import { DealBand } from "../components/DealBand";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { ProductCard } from "../components/ProductCard";
 import { ProductCarousel } from "../components/ProductCarousel";
+import { TwoUpBanner } from "../components/TwoUpBanner";
 import { ProductStage } from "../components/three/ProductStage";
 import { ReturnIcon, ShieldIcon, TruckIcon } from "../components/icons";
 import { useRevealAll } from "../hooks/useReveal";
@@ -160,11 +161,18 @@ export function Home() {
         </li>
       </ul>
 
-      <CategoryStrip />
+      <ProductCarousel title="New this month" items={fresh} linkLabel="All eighteen pieces" />
+
+      <TwoUpBanner />
+
+      <ProductCarousel title="Bestsellers" items={bestsellers} linkLabel="All eighteen pieces" />
 
       <DealBand items={deals} />
 
-      <ProductCarousel title="New this month" items={fresh} linkLabel="All eighteen pieces" />
+      <CategoryStrip items={all} />
+
+
+
 
       <section className="band editorial reveal" aria-labelledby="editorial-title">
         <div className="editorial-media">
@@ -198,7 +206,6 @@ export function Home() {
         </div>
       </section>
 
-      <ProductCarousel title="Bestsellers" items={bestsellers} linkLabel="See all bestsellers" />
 
       <section className="band story reveal" aria-labelledby="story-title">
         <div className="story-copy">

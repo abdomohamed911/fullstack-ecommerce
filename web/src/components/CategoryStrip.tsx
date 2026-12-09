@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
+import type { Product } from "../api/client";
 import { categoryName, useI18n } from "../i18n";
-import { BagIcon, MountainIcon, PanIcon, PenIcon } from "./icons";
+import { ItemArt } from "./ItemArt";
 
 const SHELVES = [
-  { name: "Kitchen", blurb: "Cast iron, carbon steel", Icon: PanIcon },
-  { name: "Desk", blurb: "Oak, felt, brass", Icon: PenIcon },
-  { name: "Bags", blurb: "Waxed canvas, leather", Icon: BagIcon },
-  { name: "Outdoors", blurb: "Wool, ash, enamel", Icon: MountainIcon },
+  { name: "Kitchen", blurb: "Cast iron, carbon steel" },
+  { name: "Desk", blurb: "Oak, felt, brass" },
+  { name: "Bags", blurb: "Waxed canvas, leather" },
+  { name: "Outdoors", blurb: "Wool, ash, enamel" },
 ];
 
-export function CategoryStrip() {
+export function CategoryStrip({ items = [] }: { items?: Product[] }) {
   const { t, locale } = useI18n();
 
   return (
@@ -21,17 +22,20 @@ export function CategoryStrip() {
         </Link>
       </div>
       <ul className="shelf-grid">
-        {SHELVES.map(({ name, blurb, Icon }) => (
-          <li key={name}>
-            <Link className="shelf-card" to={`/?category=${name}#shop`}>
-              <span className="shelf-icon" aria-hidden="true">
-                <Icon />
-              </span>
-              <span className="shelf-name">{categoryName(name, locale)}</span>
-              <span className="shelf-blurb">{t(blurb)}</span>
-            </Link>
-          </li>
-        ))}
+        {SHELVES.map(({ name, blurb }) => {
+          const piece = items.find((item) => item.category === name && item.art);
+          return (
+            <li key={name}>
+              <Link className="shelf-card" to={`/shelf/${name}`}>
+                <span className="shelf-art" aria-hidden="true">
+                  {piece?.art ? <ItemArt art={piece.art} /> : null}
+                </span>
+                <span className="shelf-name">{categoryName(name, locale)}</span>
+                <span className="shelf-blurb">{t(blurb)}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
