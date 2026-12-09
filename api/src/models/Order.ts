@@ -7,6 +7,9 @@ export interface OrderItem {
   name: string;
   unitPrice: number;
   quantity: number;
+  /** What the shopper picked, kept so the confirmation and history can show it. */
+  colour?: string;
+  size?: string;
 }
 
 export interface ShippingAddress {
@@ -33,6 +36,8 @@ const orderItemSchema = new Schema<OrderItem>(
     name: { type: String, required: true },
     unitPrice: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1 },
+    colour: { type: String, trim: true },
+    size: { type: String, trim: true },
   },
   { _id: false },
 );

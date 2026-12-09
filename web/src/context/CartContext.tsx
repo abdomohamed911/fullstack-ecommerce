@@ -47,7 +47,8 @@ function fromServer(dto: CartDto): CartLine[] {
     unitPrice: item.unitPrice,
     quantity: item.quantity,
     imageUrl: item.imageUrl,
-    variant: [item.colour, item.size].filter(Boolean).join(" / ") || undefined,
+    colour: item.colour,
+    size: item.size,
   }));
 }
 
@@ -75,7 +76,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       try {
         let dto = await api.getCart();
         for (const line of guest) {
-          dto = await api.addToCart(line.productId, line.quantity, line.variant);
+          dto = await api.addToCart(line.productId, line.quantity, line.colour, line.size);
         }
         if (guest.length > 0) window.localStorage.removeItem(STORAGE_KEY);
         if (!cancelled) {
@@ -105,7 +106,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add = useCallback(
     (product: Product, options: AddOptions = {}) => {
       if (user) {
-        run(api.addToCart(product._id, options.quantity ?? 1, options.variant));
+        run(api.addToCart(product._id, options.quantity ?? 1, options.colour, options.size));
         return;
       }
       setLines((current) => addLine(current, product, options));

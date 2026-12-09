@@ -13,10 +13,12 @@ import type {
   CartDto,
   ListParams,
   Order,
+  OrderLineInput,
   Product,
   ProductList,
   ShippingAddress,
   StoreApi,
+  WishlistDto,
 } from "./client";
 
 function buildCatalogue(): Product[] {
@@ -89,7 +91,21 @@ export function createMockApi(): StoreApi {
     return currentUser;
   }
 
-  let cartLines: { key: string; productId: string; quantity: number; variant?: string }[] = [];
+  let cartLines: { key: string; productId: string; quantity: number; colour?: string; size?: string }[] = [];
+  let wishlistIds: string[] = [];
+
+  function priceFor(product: Product, size?: string): number {
+    const delta = size ? product.sizes?.find((option) => option.name === size)?.priceDelta ?? 0 : 0;
+    return Math.round((product.price + delta) * 100) / 100;
+  }
+
+  function wishlistSnapshot(): WishlistDto {
+    const items = wishlistIds.flatMap((id) => {
+      const product = catalogue.find((item) => item._id === id);
+      return product ? [{ ...product }] : [];
+    });
+    return { items, count: items.length };
+  }
 
   function cartSnapshot(): CartDto {
     const items = cartLines.flatMap((line) => {
@@ -101,12 +117,13 @@ export function createMockApi(): StoreApi {
           slug: product.slug,
           name: product.name,
           imageUrl: product.imageUrl,
-          unitPrice: product.price,
+          unitPrice: priceFor(product, line.size),
           quantity: line.quantity,
-          lineTotal: Math.round(product.price * line.quantity * 100) / 100,
+          lineTotal: Math.round(priceFor(product, line.size) * line.quantity * 100) / 100,
           stock: product.stock,
           currency: product.currency,
-          colour: line.variant,
+          colour: line.colour,
+          size: line.size,
         },
       ];
     });
@@ -188,10 +205,7 @@ export function createMockApi(): StoreApi {
       return { user: requireUser() };
     },
 
-    async createOrder(
-      items: { productId: string; quantity: number }[],
-      shippingAddress: ShippingAddress,
-    ): Promise<{ order: Order }> {
+    async createOrder(items: OrderLineInput[], shippingAddress: ShippingAddress): Promise<{ order: Order }> {
       requireUser();
       if (items.length === 0) throw new ApiError(400, "empty_order", "There is nothing to order.");
 
@@ -204,13 +218,22 @@ export function createMockApi(): StoreApi {
         if (product.stock < line.quantity) {
           throw new ApiError(409, "insufficient_stock", `Only ${product.stock} left of ${product.name}.`);
         }
-        total += product.price * line.quantity;
+        if (line.colour && !(product.colours ?? []).some((option) => option.name === line.colour)) {
+          throw new ApiError(400, "unknown_variant", `${product.name} does not come in ${line.colour}.`);
+        }
+        if (line.size && !(product.sizes ?? []).some((option) => option.name === line.size)) {
+          throw new ApiError(400, "unknown_variant", `${product.name} is not made in ${line.size}.`);
+        }
+        const unitPrice = priceFor(product, line.size);
+        total += unitPrice * line.quantity;
         product.stock -= line.quantity;
         return {
           productId: product._id,
           name: product.name,
-          unitPrice: product.price,
+          unitPrice,
           quantity: line.quantity,
+          colour: line.colour,
+          size: line.size,
         };
       });
 
@@ -238,18 +261,24 @@ export function createMockApi(): StoreApi {
       return cartSnapshot();
     },
 
-    async addToCart(productId: string, quantity: number, variant?: string): Promise<CartDto> {
+    async addToCart(productId: string, quantity: number, colour?: string, size?: string): Promise<CartDto> {
       requireUser();
       const product = catalogue.find((item) => item._id === productId);
       if (!product) throw new ApiError(404, "unknown_product", "That piece is no longer in the catalogue");
-      const key = `${productId}::${variant ?? ""}`;
+      if (colour && !(product.colours ?? []).some((option) => option.name === colour)) {
+        throw new ApiError(400, "unknown_variant", `${product.name} does not come in ${colour}.`);
+      }
+      if (size && !(product.sizes ?? []).some((option) => option.name === size)) {
+        throw new ApiError(400, "unknown_variant", `${product.name} is not made in ${size}.`);
+      }
+      const key = `${productId}::${colour ?? ""}::${size ?? ""}`;
       const existing = cartLines.find((line) => line.key === key);
       const next = (existing?.quantity ?? 0) + quantity;
       if (next > product.stock) {
         throw new ApiError(409, "insufficient_stock", `Only ${product.stock} left of ${product.name}`);
       }
       if (existing) existing.quantity = next;
-      else cartLines.push({ key, productId, quantity, variant });
+      else cartLines.push({ key, productId, quantity, colour, size });
       return cartSnapshot();
     },
 
@@ -272,6 +301,31 @@ export function createMockApi(): StoreApi {
       requireUser();
       cartLines = [];
       return cartSnapshot();
+    },
+
+    async getWishlist(): Promise<WishlistDto> {
+      requireUser();
+      return wishlistSnapshot();
+    },
+
+    async addToWishlist(productId: string): Promise<WishlistDto> {
+      requireUser();
+      const product = catalogue.find((item) => item._id === productId);
+      if (!product) throw new ApiError(404, "unknown_product", "That piece is no longer in the catalogue");
+      if (!wishlistIds.includes(productId)) wishlistIds = [...wishlistIds, productId];
+      return wishlistSnapshot();
+    },
+
+    async removeFromWishlist(productId: string): Promise<WishlistDto> {
+      requireUser();
+      wishlistIds = wishlistIds.filter((id) => id !== productId);
+      return wishlistSnapshot();
+    },
+
+    async clearWishlist(): Promise<WishlistDto> {
+      requireUser();
+      wishlistIds = [];
+      return wishlistSnapshot();
     },
   };
 }

@@ -36,6 +36,9 @@ export interface OrderItem {
   name: string;
   unitPrice: number;
   quantity: number;
+  /** The colour and size the shopper picked, when the piece has them. */
+  colour?: string;
+  size?: string;
 }
 
 export interface ShippingAddress {
@@ -144,6 +147,19 @@ export interface CartDto {
   currency: string;
 }
 
+export interface WishlistDto {
+  items: Product[];
+  count: number;
+}
+
+/** A line the shopper wants to order: the piece, how many, and the variant. */
+export interface OrderLineInput {
+  productId: string;
+  quantity: number;
+  colour?: string;
+  size?: string;
+}
+
 export interface StoreApi {
   listProducts(params: ListParams): Promise<ProductList>;
   getProduct(slug: string): Promise<{ product: Product }>;
@@ -151,16 +167,17 @@ export interface StoreApi {
   login(email: string, password: string): Promise<{ token: string; user: AuthUser }>;
   register(email: string, password: string, name: string): Promise<{ token: string; user: AuthUser }>;
   me(): Promise<{ user: AuthUser }>;
-  createOrder(
-    items: { productId: string; quantity: number }[],
-    shippingAddress: ShippingAddress,
-  ): Promise<{ order: Order }>;
+  createOrder(items: OrderLineInput[], shippingAddress: ShippingAddress): Promise<{ order: Order }>;
   myOrders(): Promise<{ orders: Order[] }>;
   getCart(): Promise<CartDto>;
-  addToCart(productId: string, quantity: number, variant?: string): Promise<CartDto>;
+  addToCart(productId: string, quantity: number, colour?: string, size?: string): Promise<CartDto>;
   setCartQuantity(productId: string, quantity: number): Promise<CartDto>;
   removeFromCart(productId: string): Promise<CartDto>;
   clearCart(): Promise<CartDto>;
+  getWishlist(): Promise<WishlistDto>;
+  addToWishlist(productId: string): Promise<WishlistDto>;
+  removeFromWishlist(productId: string): Promise<WishlistDto>;
+  clearWishlist(): Promise<WishlistDto>;
 }
 
 const realApi: StoreApi = {
@@ -178,20 +195,18 @@ const realApi: StoreApi = {
       body: JSON.stringify({ email, password, name }),
     }),
   me: () => request<{ user: AuthUser }>("/auth/me"),
-  createOrder: (items: { productId: string; quantity: number }[], shippingAddress: ShippingAddress) =>
+  createOrder: (items: OrderLineInput[], shippingAddress: ShippingAddress) =>
     request<{ order: Order }>("/orders", {
       method: "POST",
       body: JSON.stringify({ items, shippingAddress }),
     }),
   myOrders: () => request<{ orders: Order[] }>("/orders/mine"),
   getCart: () => request<CartDto>("/cart"),
-  addToCart: (productId: string, quantity: number, variant?: string) => {
-    const [colour, size] = (variant ?? "").split(" / ").map((part) => part.trim());
-    return request<CartDto>("/cart/items", {
+  addToCart: (productId: string, quantity: number, colour?: string, size?: string) =>
+    request<CartDto>("/cart/items", {
       method: "POST",
-      body: JSON.stringify({ productId, quantity, colour: colour || undefined, size: size || undefined }),
-    });
-  },
+      body: JSON.stringify({ productId, quantity, colour, size }),
+    }),
   setCartQuantity: (productId: string, quantity: number) =>
     request<CartDto>(`/cart/items/${productId}`, {
       method: "PATCH",
@@ -200,6 +215,12 @@ const realApi: StoreApi = {
   removeFromCart: (productId: string) =>
     request<CartDto>(`/cart/items/${productId}`, { method: "DELETE" }),
   clearCart: () => request<CartDto>("/cart", { method: "DELETE" }),
+  getWishlist: () => request<WishlistDto>("/wishlist"),
+  addToWishlist: (productId: string) =>
+    request<WishlistDto>("/wishlist/items", { method: "POST", body: JSON.stringify({ productId }) }),
+  removeFromWishlist: (productId: string) =>
+    request<WishlistDto>(`/wishlist/items/${productId}`, { method: "DELETE" }),
+  clearWishlist: () => request<WishlistDto>("/wishlist", { method: "DELETE" }),
 };
 
 /**

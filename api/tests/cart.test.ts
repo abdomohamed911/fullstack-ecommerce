@@ -31,6 +31,7 @@ beforeEach(async () => {
       rating: 4.5,
       imageUrl: "https://example.com/skillet.png",
       tags: ["test"],
+      colours: [{ name: "Walnut", hex: "#6b4a33" }],
     },
     {
       slug: "mug",
