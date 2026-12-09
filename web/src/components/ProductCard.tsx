@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { categoryName, colourName, itemText, useI18n } from "../i18n";
 import { HeartIcon, PlusIcon } from "./icons";
-import { ItemArt } from "./ItemArt";
+import { RENDERS } from "../data/renders";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
@@ -35,7 +35,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="card">
       <div className="card-media">
         <Link className="card-art" to={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
-          {product.art ? <ItemArt art={product.art} /> : <img src={product.imageUrl} alt="" loading="lazy" />}
+          {product.art ? <img src={RENDERS[product.art]} alt="" loading="lazy" /> : <img src={product.imageUrl} alt="" loading="lazy" />}
         </Link>
         {off ? <span className="card-flag card-flag-off mono">-{off}%</span> : null}
         {product.badge ? <span className="card-flag card-flag-badge">{badgeLabel}</span> : null}
