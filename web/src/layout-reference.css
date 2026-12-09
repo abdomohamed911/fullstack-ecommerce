@@ -710,3 +710,56 @@ main {
     left: 20px;
   }
 }
+
+@media (max-width: 900px) {
+  .hs-slide {
+    grid-template-rows: 330px auto;
+  }
+
+  .hs-art {
+    height: 330px;
+  }
+
+  .hs-art > div {
+    inset: 0 0 44px 0 !important;
+  }
+
+  .hs-art .hero-art-price {
+    top: auto !important;
+    bottom: 14px !important;
+    right: 20px !important;
+    left: auto !important;
+  }
+
+  .hero-carousel .hero-arrow {
+    top: 18px !important;
+    bottom: auto !important;
+  }
+
+  .hero-carousel .hero-arrow.is-left {
+    left: auto !important;
+    right: 66px !important;
+  }
+
+  .hero-carousel .hero-arrow.is-right {
+    left: auto !important;
+    right: 20px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-carousel {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+
+  .hs-slide {
+    aspect-ratio: auto !important;
+    overflow: visible;
+  }
+
+  .hs-copy .hero-cta-row {
+    flex-wrap: wrap;
+  }
+}
