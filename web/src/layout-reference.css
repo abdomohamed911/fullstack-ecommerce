@@ -763,3 +763,113 @@ main {
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 900px) {
+  .hs-slide {
+    grid-template-rows: 360px auto;
+  }
+
+  .hs-art {
+    height: 360px;
+  }
+
+  .hs-art > div {
+    inset: 0 0 48px 0 !important;
+  }
+}
+
+@media (min-width: 901px) {
+  /* Arabic: the hero mirrors, copy on the right, piece on the left */
+  [dir="rtl"] .hs-copy {
+    left: auto;
+    right: 0;
+    padding: 0 56px 0 0;
+    text-align: right;
+    background: linear-gradient(270deg, #0c0c0d 0%, rgba(12, 12, 13, 0.97) 58%, rgba(12, 12, 13, 0) 100%);
+  }
+
+  [dir="rtl"] .hs-art {
+    left: 0;
+    right: 46%;
+  }
+
+  [dir="rtl"] .hs-copy .hero-offer-badge {
+    left: auto;
+    right: 56px;
+  }
+
+  [dir="rtl"] .hs-art .hero-art-price {
+    right: auto !important;
+    left: 40px !important;
+  }
+
+  [dir="rtl"] .hs-copy .hero-cta-row {
+    justify-content: flex-start;
+  }
+
+  [dir="rtl"] .hero-carousel .hero-arrow.is-left {
+    right: auto !important;
+    left: 66px !important;
+  }
+
+  [dir="rtl"] .hero-carousel .hero-arrow.is-right {
+    right: auto !important;
+    left: 20px !important;
+  }
+
+}
+
+@media (max-width: 900px) {
+  [dir="rtl"] .hs-copy {
+    padding: 58px 20px 30px;
+    text-align: right;
+    background: none;
+  }
+
+  [dir="rtl"] .hs-copy .hero-offer-badge {
+    right: 20px;
+    left: auto !important;
+    width: auto !important;
+  }
+
+  [dir="rtl"] .hs-art .hero-art-price {
+    left: 20px !important;
+    right: auto !important;
+  }
+
+  [dir="rtl"] .hero-carousel .hero-arrow.is-left {
+    left: 66px !important;
+    right: auto !important;
+  }
+
+  [dir="rtl"] .hero-carousel .hero-arrow.is-right {
+    left: 20px !important;
+    right: auto !important;
+  }
+
+  [dir="rtl"] .hs-copy {
+    padding-top: 58px;
+  }
+}
+
+/* the category header is a plain block, not a panel */
+.category-page .category-head {
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.category-page .category-head {
+  max-width: 100%;
+}
+
+.category-page .category-intro {
+  max-width: 62ch;
+}
+
+.category-page {
+  max-width: 100%;
+  overflow-x: clip;
+}

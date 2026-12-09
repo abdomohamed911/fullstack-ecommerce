@@ -14,14 +14,23 @@ interface Slide {
   to: string;
   badge: string;
   tone: string;
-  product?: Product;
+  slug?: string;
 }
 
-export function HeroCarousel({ hero }: { hero: Product | null }) {
+export function HeroCarousel({ hero, catalogue = [] }: { hero: Product | null; catalogue?: Product[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef<number | null>(null);
   const { t, money } = useI18n();
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 900px)");
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   const slides: Slide[] = hero
     ? [
@@ -33,7 +42,7 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
           to: `/product/${hero.slug}`,
           badge: t("Save 19%"),
           tone: "#e9dcc4",
-          product: hero,
+          slug: hero.slug,
         },
         {
           kicker: t("New this month"),
@@ -43,6 +52,7 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
           ),
           cta: t("See the pour-over set"),
           to: "/product/stoneware-pour-over-set",
+          slug: "stoneware-pour-over-set",
           badge: t("New in"),
           tone: "#dfe3d6",
         },
@@ -53,7 +63,8 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
             "Bags and duffels in 18oz canvas with bridle leather straps. Repaired free, for as long as you own it.",
           ),
           cta: t("Shop bags"),
-          to: "/?category=Bags#shop",
+          to: "/shelf/Bags",
+          slug: "waxed-canvas-rucksack",
           badge: t("Free repairs"),
           tone: "#e3d8cd",
         },
@@ -85,6 +96,8 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
   }
 
   const slide = slides[index % slides.length];
+  const bySlug = new Map(catalogue.map((item) => [item.slug, item]));
+  const piece = slide.slug ? (slide.slug === hero?.slug ? hero : bySlug.get(slide.slug)) ?? null : null;
 
   return (
     <section
@@ -112,23 +125,23 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
           <p className="hero-offer-badge">{slide.badge}</p>
         </div>
         <div className="hs-art">
-          {slide.product?.art ? (
+          {piece?.art ? (
             <ProductStage
-              art={slide.product.art}
+              art={piece.art}
               colour="#26262a"
               spin={0}
               interactive={false}
               bg="#0c0c0d"
-              distance={5.8}
+              distance={compact ? 7.6 : 5.8}
             />
           ) : (
             <ItemArt art="duffel" />
           )}
-          {slide.product ? (
+          {piece ? (
             <p className="hero-art-price mono">
-              {money(slide.product.price)}
-              {slide.product.compareAtPrice ? (
-                <span className="price-was">{money(slide.product.compareAtPrice)}</span>
+              {money(piece.price)}
+              {piece.compareAtPrice ? (
+                <span className="price-was">{money(piece.compareAtPrice)}</span>
               ) : null}
             </p>
           ) : null}
