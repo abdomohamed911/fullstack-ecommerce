@@ -3,7 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { IS_DEMO, api, formatMoney, type Order, type ShippingAddress } from "../api/client";
 import { useCart } from "../context/CartContext";
 
-const emptyAddress: ShippingAddress = { line1: "", city: "", country: "", postalCode: "" };
+/** Test values only: the demo is public and has no server, so nothing real should be typed here. */
+const demoAddress: ShippingAddress = {
+  line1: "1 Example Street",
+  city: "Testville",
+  country: "Demoland",
+  postalCode: "00000",
+};
 
 interface CardDetails {
   name: string;
@@ -12,7 +18,7 @@ interface CardDetails {
   cvc: string;
 }
 
-const emptyCard: CardDetails = { name: "", number: "", expiry: "", cvc: "" };
+const demoCard: CardDetails = { name: "Demo Shopper", number: "4242 4242 4242 4242", expiry: "12/29", cvc: "123" };
 
 type Step = "address" | "payment" | "review";
 
@@ -39,8 +45,8 @@ export function Checkout() {
   const { lines, total, clear, keyFor } = useCart();
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>("address");
-  const [address, setAddress] = useState<ShippingAddress>(emptyAddress);
-  const [card, setCard] = useState<CardDetails>(emptyCard);
+  const [address, setAddress] = useState<ShippingAddress>(demoAddress);
+  const [card, setCard] = useState<CardDetails>(demoCard);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
@@ -140,6 +146,10 @@ export function Checkout() {
   return (
     <section className="page">
       <h1>Checkout</h1>
+      <p className="demo-callout" role="note">
+        Demo checkout. No payment is taken and no order is sent anywhere. The address and card below
+        are test values, and this page asks you not to type real ones.
+      </p>
 
       <ol className="steps">
         {steps.map((entry, index) => (
@@ -157,7 +167,7 @@ export function Checkout() {
         <div className="form">
           {step === "address" ? (
             <fieldset className="fieldset">
-              <legend>Delivery address</legend>
+              <legend>Delivery address (test values)</legend>
               <div className="field">
                 <label className="label" htmlFor="line1">
                   Street address
@@ -213,7 +223,7 @@ export function Checkout() {
 
           {step === "payment" ? (
             <fieldset className="fieldset">
-              <legend>Card</legend>
+              <legend>Card (test number)</legend>
               <div className="field">
                 <label className="label" htmlFor="cardName">
                   Name on card
@@ -267,8 +277,9 @@ export function Checkout() {
                 </div>
               </div>
               <p className="form-note">
-                Payment is simulated. The card details stay in this page and are never sent anywhere; only the
-                last four digits are shown on the review step.
+                Payment is simulated. 4242 4242 4242 4242 is Stripe's published test number: nothing is
+                charged, the details stay in this page, and only the last four digits appear on the review
+                step. Do not enter a real card.
               </p>
             </fieldset>
           ) : null}

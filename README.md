@@ -46,6 +46,10 @@ docker compose up --build
 - Storefront: <http://localhost:8080>
 - API: <http://localhost:4000/api/health>
 
+The compose file is included so the whole stack can be started in one command. It was not run
+while writing this README: the machine this was built on had no Docker, so the compose setup is
+unverified beyond its shape.
+
 On first start the API container waits for Mongo and Redis to report healthy, runs the seed
 script (`SEED_ON_START=1`), then starts serving. Mongo data lives in the `mongo-data` volume,
 so the catalogue survives restarts; `docker compose down -v` resets it.

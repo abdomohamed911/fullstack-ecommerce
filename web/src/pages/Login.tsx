@@ -85,10 +85,13 @@ export function Login() {
           {busy ? "Working…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
         {IS_DEMO ? (
-          <p className="form-note">
-            Demo build: any email and any password sign you in, because there is no server to check
-            them.
-          </p>
+          <div className="demo-callout" role="note">
+            <p>
+              Demo sign-in: <span className="mono">demo@example.com</span> with password{" "}
+              <span className="mono">demo1234</span>. Any email and password work, because there is no
+              server to check them, and the account exists only in this browser.
+            </p>
+          </div>
         ) : null}
       </form>
       <p className="notice">
