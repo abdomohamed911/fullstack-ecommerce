@@ -323,3 +323,14 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+.demo-banner {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  font-size: 0.9rem;
+  color: var(--muted);
+}

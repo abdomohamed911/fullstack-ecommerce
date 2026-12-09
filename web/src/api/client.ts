@@ -52,6 +52,8 @@ export interface AuthUser {
   role: "customer" | "admin";
 }
 
+import { mockApi } from "./mock";
+
 const TOKEN_KEY = "storefront.token";
 
 export function getToken(): string | null {
@@ -111,7 +113,7 @@ function toQuery(params: ListParams): string {
   return query ? `?${query}` : "";
 }
 
-export const api = {
+const realApi = {
   listProducts: (params: ListParams) => request<ProductList>(`/products${toQuery(params)}`),
   getProduct: (slug: string) => request<{ product: Product }>(`/products/${slug}`),
   listCategories: () => request<{ categories: string[] }>("/products/categories"),
@@ -133,6 +135,12 @@ export const api = {
     }),
   myOrders: () => request<{ orders: Order[] }>("/orders/mine"),
 };
+
+/**
+ * The static demo build has no server behind it, so it swaps the whole client
+ * for an in-browser mock with the same method shapes.
+ */
+export const api: typeof realApi = import.meta.env.VITE_DEMO === "1" ? mockApi : realApi;
 
 export function formatMoney(amount: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);

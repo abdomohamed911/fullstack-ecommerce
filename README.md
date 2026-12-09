@@ -1,26 +1,26 @@
 # Full-stack e-commerce platform
 
-**Personal project.** A storefront I built end to end to work through the parts of a
-full-stack app that are easy to fake and hard to get right: server-side pricing, stock that
-cannot be oversold, a cache that is invalidated correctly, and a seed script that produces
-enough data to page through and load test.
+A personal project. A storefront built end to end: React and TypeScript on the front, Express
+and MongoDB behind it, Redis in front of the catalogue reads, Docker Compose to bring the whole
+thing up, and a k6 script for load.
 
-React + TypeScript on the front, Express + MongoDB behind it, Redis in front of the read
-path, Docker Compose to bring the whole thing up, and a k6 script to put it under load.
+**Try the interface:** <https://abdomohamed911.github.io/fullstack-ecommerce/> is a static build
+of the frontend running on generated data in the browser. Sign-in, cart and orders work there,
+but nothing is persisted and there is no server: the real API is the Express app in `api/`.
 
 ## What is in here
 
-- **`web/`** — React 18 + TypeScript single-page app built with Vite: catalogue with search,
+- **`web/`**: React 18 + TypeScript single-page app built with Vite: catalogue with search,
   category filter, sorting and pagination; product detail; cart persisted in `localStorage`;
   checkout; order history; register/sign-in.
-- **`api/`** — Express REST API in TypeScript: JWT auth with bcrypt password hashing,
+- **`api/`**: Express REST API in TypeScript: JWT auth with bcrypt password hashing,
   role-based middleware, product catalogue with a Redis read-through cache, order placement
   with atomic stock decrements, Zod request validation, centralised error handling.
-- **`api/src/scripts/seed.ts`** — deterministic seed generator: 500 products across 10
+- **`api/src/scripts/seed.ts`**: deterministic seed generator: 500 products across 10
   categories, same output for the same seed, upserted by slug.
-- **`docker-compose.yml`** — Mongo, Redis, the API and nginx serving the built SPA, with
+- **`docker-compose.yml`**: Mongo, Redis, the API and nginx serving the built SPA, with
   health checks and a one-shot catalogue seed on first start.
-- **`loadtest/k6.js`** — smoke and ramping-load scenarios with thresholds.
+- **`loadtest/k6.js`**: smoke and ramping-load scenarios with thresholds.
 
 ## Stack
 
@@ -190,6 +190,18 @@ fullstack-ecommerce/
     src/pages/               Home, ProductDetail, Cart, Checkout, Orders, Login
   loadtest/k6.js
   docker-compose.yml
+```
+
+## The static demo build
+
+`web/package.json` has a `build:demo` script that builds the same React app against an
+in-browser mock of the API (`web/src/api/mock.ts`) and writes it to `docs/`, which is what
+GitHub Pages serves. The mock keeps the API's rules: prices come from the catalogue, stock
+cannot go below zero, and signing in is required before checkout. It demonstrates the
+interface, not the backend.
+
+```bash
+cd web && npm run build:demo
 ```
 
 ## Known limits

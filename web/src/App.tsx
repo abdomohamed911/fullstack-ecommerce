@@ -21,6 +21,12 @@ export default function App() {
   return (
     <div className="app">
       <NavBar />
+      {import.meta.env.VITE_DEMO === "1" ? (
+        <p className="demo-banner">
+          Demo build: the catalogue, sign-in and orders run in the browser on generated data, with no
+          API behind them. The real Express API is in <code>api/</code> in this repository.
+        </p>
+      ) : null}
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
