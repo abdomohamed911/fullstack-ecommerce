@@ -70,6 +70,16 @@ export function SiteHeader() {
       </div>
 
       <div className="masthead">
+        <button
+          type="button"
+          className="head-menu"
+          aria-expanded={megaOpen}
+          aria-controls="mega-menu"
+          aria-label={t("Menu")}
+          onClick={() => setMegaOpen((open) => !open)}
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
         <nav className="head-nav" aria-label={t("Main")}>
           <button
             type="button"
