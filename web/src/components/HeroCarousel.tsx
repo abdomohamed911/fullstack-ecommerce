@@ -145,15 +145,14 @@ export function HeroCarousel({ hero, catalogue = [] }: { hero: Product | null; c
               ) : null}
             </p>
           ) : null}
+          <button type="button" className="hero-arrow is-left" onClick={() => go(-1)} aria-label={t("Previous slide")}>
+            <ArrowIcon direction="left" />
+          </button>
+          <button type="button" className="hero-arrow is-right" onClick={() => go(1)} aria-label={t("Next slide")}>
+            <ArrowIcon />
+          </button>
         </div>
       </div>
-
-      <button type="button" className="hero-arrow is-left" onClick={() => go(-1)} aria-label={t("Previous slide")}>
-        <ArrowIcon direction="left" />
-      </button>
-      <button type="button" className="hero-arrow is-right" onClick={() => go(1)} aria-label={t("Next slide")}>
-        <ArrowIcon />
-      </button>
 
       <div className="hero-dots" role="tablist" aria-label={t("Choose a slide")}>
         {slides.map((entry, dotIndex) => (

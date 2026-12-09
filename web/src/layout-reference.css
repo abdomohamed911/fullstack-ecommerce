@@ -873,3 +873,232 @@ main {
   max-width: 100%;
   overflow-x: clip;
 }
+
+/* Two-up banner: two editorial tiles side by side, art capped so the piece
+   reads at its own scale instead of being blown up to a full screen. */
+.two-up {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.two-up-tile {
+  display: grid;
+  grid-template-rows: 264px auto;
+  background: #14141a;
+  color: #f4efe6;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.two-up-art {
+  display: grid;
+  place-items: center;
+  padding: 26px 26px 0;
+}
+
+.two-up-art .item-art {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  color: #e8e1d3;
+}
+
+.two-up-copy {
+  display: grid;
+  gap: 8px;
+  padding: 18px 26px 26px;
+}
+
+.two-up-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b6afa1;
+}
+
+.two-up-title {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.12;
+}
+
+.two-up-line {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cfc9bd;
+  max-width: 42ch;
+}
+
+.two-up-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  margin-top: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.5);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .two-up {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .two-up-tile {
+    grid-template-rows: 190px auto;
+    aspect-ratio: auto;
+  }
+
+  .two-up-art {
+    padding: 18px 18px 0;
+  }
+
+  .two-up-copy {
+    padding: 14px 20px 20px;
+  }
+
+  .two-up-title {
+    font-size: 20px;
+  }
+}
+
+/* Category page: a filter rail beside a product grid at desktop. The stacked
+   rules further up already cover the phone, so this stays above 900px. */
+@media (min-width: 901px) {
+  .category-page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px 40px 88px;
+  }
+
+  .category-page .category-head h1 {
+    font-size: 46px;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+
+  .category-intro {
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0 0 30px;
+  }
+
+  .category-body {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+
+  .category-filters {
+    display: grid;
+    gap: 26px;
+    position: sticky;
+    top: 96px;
+  }
+
+  .filter-block {
+    display: grid;
+    gap: 10px;
+  }
+
+  .filter-title {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .filter-link {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 5px 0;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .filter-link:hover {
+    color: var(--accent);
+  }
+
+  .filter-link.is-on {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .filter-block select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .filter-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .category-results {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .category-count p {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+
+  .category-grid .card {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
