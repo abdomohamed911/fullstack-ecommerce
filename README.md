@@ -5,8 +5,9 @@ and MongoDB behind it, Redis in front of the catalogue reads, Docker Compose to 
 thing up, and a k6 script for load.
 
 **Try the interface:** <https://abdomohamed911.github.io/fullstack-ecommerce/> is a static build
-of the frontend running on generated data in the browser. Sign-in, cart and orders work there,
-but nothing is persisted and there is no server: the real API is the Express app in `api/`.
+of the frontend with an in-browser mock standing in for the API, on a sample catalogue of 18 items.
+Search, filter, cart and checkout work there, but nothing is persisted and there is no server: the
+real API is the Express app in `api/`.
 
 ## What is in here
 
@@ -16,8 +17,9 @@ but nothing is persisted and there is no server: the real API is the Express app
 - **`api/`**: Express REST API in TypeScript: JWT auth with bcrypt password hashing,
   role-based middleware, product catalogue with a Redis read-through cache, order placement
   with atomic stock decrements, Zod request validation, centralised error handling.
-- **`api/src/scripts/seed.ts`**: deterministic seed generator: 500 products across 10
-  categories, same output for the same seed, upserted by slug.
+- **`api/src/scripts/seed.ts`**: deterministic seed: 500 products across 9 categories, built
+  from a hand-written base catalogue and each item's size and finish options, so the same seed
+  always writes the same rows. Upserted by slug.
 - **`docker-compose.yml`**: Mongo, Redis, the API and nginx serving the built SPA, with
   health checks and a one-shot catalogue seed on first start.
 - **`loadtest/k6.js`**: smoke and ramping-load scenarios with thresholds.
@@ -77,7 +79,7 @@ All routes are under `/api`. Authenticated routes take `Authorization: Bearer <t
 | POST | `/auth/register` | – | Create an account, returns a JWT |
 | POST | `/auth/login` | – | Exchange credentials for a JWT |
 | GET | `/auth/me` | user | Current account |
-| GET | `/products` | – | List/search: `q`, `category`, `brand`, `minPrice`, `maxPrice`, `sort`, `page`, `limit` |
+| GET | `/products` | – | List/search: `q`, `category`, `brand`, `minPrice`, `maxPrice`, `sort` (`newest`, `price_asc`, `price_desc`, `rating`, `name`), `page`, `limit` |
 | GET | `/products/categories` | – | Distinct categories |
 | GET | `/products/:slug` | – | One product |
 | POST | `/products` | admin | Create a product |
@@ -120,18 +122,29 @@ same JSON error shape (`{ error, message }`).
 cd api && npm test
 ```
 
-39 tests across four files, run against a real MongoDB instance started in memory
+41 tests across four files, run against a real MongoDB instance started in memory
 (`mongodb-memory-server`), so the queries and indexes are the real thing:
 
 | File | Covers |
 | --- | --- |
 | `tests/auth.test.ts` | registration, duplicate email, short password, login, wrong password, `/me` with and without a token |
-| `tests/products.test.ts` | listing, pagination, cache miss then hit, category and price filters, sorting, text search, 404s, admin-only writes, cache invalidation on write |
+| `tests/products.test.ts` | listing, pagination, cache miss then hit, category and price filters, sorting by price and name, rejected sort values, text search, 404s, admin-only writes, cache invalidation on write |
 | `tests/orders.test.ts` | server-side pricing, stock decrement, refusing to oversell, unknown product, validation, per-user order isolation, admin status changes |
 | `tests/cache.test.ts` | the in-memory cache: TTL expiry, prefix deletion |
 
-The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`);
-it has no component tests yet.
+The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
+its logic is unit-tested with Vitest:
+
+```bash
+cd web && npm test
+```
+
+| File | Covers |
+| --- | --- |
+| `tests/cart.test.ts` | merging a repeat add, clamping to stock, removing at zero, unit counts, totals without floating point drift |
+| `tests/mock-api.test.ts` | pagination, category filter, search across names and tags, sorting, 404 on a missing item, 401 before sign-in, pricing and stock decrement on order, refusing to oversell |
+
+There are no component or browser tests yet.
 
 ## Real end-to-end run
 
@@ -142,13 +155,13 @@ from the run):
 seeded products: 500
 GET /api/health -> 200 {"status":"ok","database":"up","cache":"memory"}
 GET /api/products?limit=3&sort=price_asc -> 200 x-cache=miss total=500 pages=167
-  first item: Classic Data Modelling Primer 664 (10.99 USD)
+  first item: Sketchbook, A6, dot grid (13.99 USD)
 same request again -> x-cache=hit
-GET /api/products?q=keyboard -> 200 matches=5
-GET /api/products/categories -> 200 Automotive, Beauty, Books, Electronics, Fashion, Fitness, Home & Kitchen, Office, Outdoors, Toys
-POST /api/auth/register -> 201 user=smoke-1796832509042@example.com
-POST /api/orders -> 201 total=21.98 status=pending
-stock for that product after ordering 2: 71
+GET /api/products?q=knife -> 200 matches=18
+GET /api/products/categories -> 200 Audio, Bags, Desk, Kitchen, Lighting, Outdoors, Stationery, Textiles, Tools
+POST /api/auth/register -> 201 user=smoke-1796833565604@example.com
+POST /api/orders -> 201 total=27.98 status=pending
+stock for that product after ordering 2: 38
 GET /api/orders/mine -> 200 orders=1
 GET /api/auth/me without a token -> 401 unauthorized
 ```
@@ -182,12 +195,16 @@ fullstack-ecommerce/
       middleware/            auth (JWT, roles) and error handling
       models/                Product, User, Order schemas and indexes
       routes/                auth, products, orders
-      scripts/seed.ts        deterministic 500-product generator
-    tests/                   39 tests against an in-memory MongoDB
+      scripts/seed.ts        deterministic 500-product seed
+    tests/                   41 tests against an in-memory MongoDB
   web/
     src/api/client.ts        typed fetch client, token handling
+    src/api/mock.ts          in-browser stand-in for the API, used by the demo build
+    src/data/catalogue.ts    the 18 sample items the demo build serves
+    src/components/          nav, footer, product card, drawn item illustrations
     src/context/             auth and cart providers
     src/pages/               Home, ProductDetail, Cart, Checkout, Orders, Login
+    src/index.css            design tokens, components, responsive rules
   loadtest/k6.js
   docker-compose.yml
 ```
@@ -199,6 +216,11 @@ in-browser mock of the API (`web/src/api/mock.ts`) and writes it to `docs/`, whi
 GitHub Pages serves. The mock keeps the API's rules: prices come from the catalogue, stock
 cannot go below zero, and signing in is required before checkout. It demonstrates the
 interface, not the backend.
+
+The demo catalogue is 18 hand-written items in `web/src/data/catalogue.ts`, and the product
+illustrations are inline SVG drawn in `web/src/components/ItemArt.tsx`, one line-art style for the
+whole shop, so nothing depends on stock photography or an image host. The seeded API catalogue is
+larger and lives in `api/src/scripts/seed.ts`.
 
 ```bash
 cd web && npm run build:demo
