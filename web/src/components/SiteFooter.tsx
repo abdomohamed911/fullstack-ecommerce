@@ -127,11 +127,6 @@ export function SiteFooter() {
               "Kitchen, desk and outdoors, made in small batches from cast iron, oak, canvas and wool. Every piece can be repaired, and repairs are free for as long as you own it.",
             )}
           </p>
-          <p>
-            {t(
-              "This is a demonstration shop: a React storefront over an Express API with a seeded catalogue. Prices, stock and orders are sample data.",
-            )}
-          </p>
         </section>
 
         <p className="foot-top">

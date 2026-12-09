@@ -4241,15 +4241,15 @@ header .masthead .wordmark {
 
 @media (max-width: 480px) {
   header .masthead .wordmark {
-    font-size: 0.92rem;
-    letter-spacing: 0.1em;
+    font-size: 0.62rem;
+    letter-spacing: 0;
   }
 }
 
 @media (max-width: 380px) {
   header .masthead .wordmark {
-    font-size: 0.82rem;
-    letter-spacing: 0.05em;
+    font-size: 0.5rem;
+    letter-spacing: 0;
   }
 }
 
@@ -4626,30 +4626,20 @@ html[dir="rtl"] .step-dot {
    remaining icons. */
 /* Very narrow: the wordmark tightens so it still clears the icons. */
 @media (max-width: 480px) {
-  .masthead .wordmark {
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
+  .masthead {
+    padding: 0 6px;
+    gap: 0;
   }
 
-  .head-action-saved {
-    display: none;
+  .masthead .wordmark {
+    font-size: 0.62rem;
+    letter-spacing: 0;
   }
 }
 
 @media (max-width: 360px) {
-  .masthead {
-    padding: 0 8px;
-  }
-
   .masthead .wordmark {
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .head-action-account {
-    display: none;
+    font-size: 0.56rem;
   }
 }
 
@@ -4679,6 +4669,8 @@ html[dir="rtl"] .step-dot {
 
   .mega.is-open {
     display: grid;
+    min-height: calc(100vh - 104px);
+    border-bottom: 0;
   }
 
   .mega-col {
