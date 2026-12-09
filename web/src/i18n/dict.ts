@@ -307,6 +307,4 @@ export const AR: Record<string, string> = {
   "Known limits": "الحدود المعروفة",
   "Close search": "إغلاق البحث",
   "Small print": "التفاصيل الصغيرة",
-  "This is a demonstration shop: a React storefront over an Express API with a seeded catalogue. Prices, stock and orders are sample data.":
-    "هذا متجر تجريبي: واجهة React فوق واجهة برمجية بـ Express مع كتالوج مُعبأ مسبقاً. الأسعار والمخزون والطلبات بيانات تجريبية.",
 };
