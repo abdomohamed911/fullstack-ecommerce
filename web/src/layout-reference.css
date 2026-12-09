@@ -1102,3 +1102,166 @@ main {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Product cards: one tile ratio everywhere, the drawing filling its tile
+   instead of floating in a letterboxed 4:3 box, and every card in a row
+   sharing the same baselines for badge, name, rating, price and the add
+   button. */
+.card-media .card-art {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.card-media .card-art svg {
+  width: 100%;
+  height: 100%;
+  transform: scale(1.18);
+}
+
+.card-swatches {
+  min-height: 15px;
+}
+
+.card-rating {
+  min-height: 18px;
+}
+
+.card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+.card-buy {
+  margin-top: auto;
+}
+
+.card-flag {
+  top: 10px;
+  left: 10px;
+}
+
+.card-flag-off {
+  top: auto;
+  bottom: 10px;
+}
+
+.card-wish {
+  top: 10px;
+  right: 10px;
+}
+
+@media (max-width: 900px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 22px;
+  }
+}
+
+/* Phone category page, restated here because the stacked rules further up sit
+   in a block that stopped applying. */
+@media (max-width: 900px) {
+  .category-page {
+    max-width: 100%;
+    padding: 16px 16px 56px;
+  }
+
+  .category-page .category-head h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+  }
+
+  .category-intro {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+  }
+
+  .category-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .category-filters {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+  }
+
+  .filter-title {
+    margin: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .filter-link {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .filter-link.is-on {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .filter-block select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .filter-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .category-results {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .category-count p {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 22px;
+  }
+}
