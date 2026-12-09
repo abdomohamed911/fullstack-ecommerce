@@ -1,0 +1,1051 @@
+[
+  {
+    "slug": "no-4-cast-iron-skillet",
+    "name": "No. 4 Cast Iron Skillet",
+    "description": "Ten-inch cooking surface, cast in one piece with a helper handle. Pre-seasoned with flaxseed oil.",
+    "price": 68,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 14,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "skillet",
+    "material": "Cast iron",
+    "colours": [
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      },
+      {
+        "name": "Cream",
+        "hex": "#e7dfcd"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "8 in",
+        "priceDelta": -12
+      },
+      {
+        "name": "10 in",
+        "priceDelta": 0
+      },
+      {
+        "name": "12 in",
+        "priceDelta": 16
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Omar H.",
+        "rating": 5,
+        "date": "2026-11-02",
+        "title": "Weeknight workhorse",
+        "body": "Heavy in the right way. Two rounds of seasoning and eggs slide."
+      },
+      {
+        "author": "Nadia S.",
+        "rating": 4,
+        "date": "2026-10-19",
+        "title": "Handle gets hot",
+        "body": "Cooks evenly on the hob and in the oven. Use a cloth on the handle."
+      }
+    ],
+    "compareAtPrice": 84,
+    "badge": "bestseller",
+    "tags": [
+      "cast iron",
+      "10 in",
+      "oven safe"
+    ]
+  },
+  {
+    "slug": "carbon-steel-chef-knife",
+    "name": "Carbon Steel Chef Knife",
+    "description": "Eight-inch blade in AUS-10 steel at 58 HRC, full tang, pakkawood handle.",
+    "price": 96,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 9,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "knife",
+    "material": "AUS-10 steel, pakkawood",
+    "colours": [
+      {
+        "name": "Walnut",
+        "hex": "#6b4a33"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "6 in",
+        "priceDelta": -18
+      },
+      {
+        "name": "8 in",
+        "priceDelta": 0
+      },
+      {
+        "name": "10 in",
+        "priceDelta": 24
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Yusuf A.",
+        "rating": 5,
+        "date": "2026-11-08",
+        "title": "Holds an edge",
+        "body": "Sharpened it once in two months of daily cooking. Balanced at the bolster."
+      },
+      {
+        "author": "Clara M.",
+        "rating": 4,
+        "date": "2026-09-30",
+        "title": "Heavier than expected",
+        "body": "Cuts cleanly, but I reach for the 6 inch on onions."
+      }
+    ],
+    "compareAtPrice": 120,
+    "badge": "sale",
+    "tags": [
+      "8 in",
+      "full tang",
+      "hand wash"
+    ]
+  },
+  {
+    "slug": "stoneware-pour-over-set",
+    "name": "Stoneware Pour-Over Set",
+    "description": "Dripper and 600 ml carafe in matte stoneware. Takes a standard #2 paper filter.",
+    "price": 54,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 11,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "pourOver",
+    "material": "Matte stoneware",
+    "colours": [
+      {
+        "name": "Cream",
+        "hex": "#e7dfcd"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "400 ml",
+        "priceDelta": -8
+      },
+      {
+        "name": "600 ml",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Hana K.",
+        "rating": 5,
+        "date": "2026-10-27",
+        "title": "Even extraction",
+        "body": "The ribs inside the dripper keep the filter off the wall and the brew is consistent."
+      },
+      {
+        "author": "Tomas R.",
+        "rating": 4,
+        "date": "2026-09-22",
+        "title": "Carafe is heavy",
+        "body": "Good heat retention. Rinse it first or the first cup is cool."
+      }
+    ],
+    "badge": "new",
+    "tags": [
+      "600 ml",
+      "#2 filter",
+      "dishwasher safe"
+    ]
+  },
+  {
+    "slug": "walnut-cutting-board",
+    "name": "Walnut Cutting Board",
+    "description": "End-grain walnut, 40 by 28 cm, with a juice groove and a recessed grip at each end.",
+    "price": 72,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 6,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "board",
+    "material": "End-grain walnut",
+    "colours": [
+      {
+        "name": "Walnut",
+        "hex": "#6b4a33"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Small, 30 x 22 cm",
+        "priceDelta": -18
+      },
+      {
+        "name": "Medium, 40 x 28 cm",
+        "priceDelta": 0
+      },
+      {
+        "name": "Large, 50 x 35 cm",
+        "priceDelta": 26
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Sara E.",
+        "rating": 5,
+        "date": "2026-11-11",
+        "title": "Kind to knives",
+        "body": "End grain does not dull the edge. Oiled it once and it has stayed dark."
+      },
+      {
+        "author": "Peter L.",
+        "rating": 4,
+        "date": "2026-10-04",
+        "title": "Needs care",
+        "body": "Beautiful board, but it has to be dried upright or it cups."
+      }
+    ],
+    "compareAtPrice": 90,
+    "tags": [
+      "end grain",
+      "40 x 28 cm",
+      "oil monthly"
+    ]
+  },
+  {
+    "slug": "enamel-mug",
+    "name": "Enamel Mug",
+    "description": "350 ml, enamel over steel, so it can go from the hob to the fire. The rim chips with use; that is expected.",
+    "price": 18,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 40,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "mug",
+    "material": "Enamel over steel",
+    "colours": [
+      {
+        "name": "Cream",
+        "hex": "#e7dfcd"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      },
+      {
+        "name": "Rust",
+        "hex": "#9b4a2b"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "350 ml",
+        "priceDelta": 0
+      },
+      {
+        "name": "500 ml",
+        "priceDelta": 5
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Mariam T.",
+        "rating": 5,
+        "date": "2026-11-15",
+        "title": "Lives in my bag",
+        "body": "Chipped at the rim in week one, exactly as the listing says. Still going."
+      },
+      {
+        "author": "Jonas B.",
+        "rating": 4,
+        "date": "2026-10-08",
+        "title": "Thin walls",
+        "body": "Coffee cools quickly, which suits me. Handle is small for big hands."
+      }
+    ],
+    "badge": "bestseller",
+    "tags": [
+      "350 ml",
+      "enamel",
+      "camp safe"
+    ]
+  },
+  {
+    "slug": "linen-tea-towels",
+    "name": "Linen Tea Towels, pair",
+    "description": "Two towels in stonewashed European linen, 50 by 70 cm. They get softer with each wash.",
+    "price": 26,
+    "currency": "USD",
+    "category": "Kitchen",
+    "brand": "Ironmonger",
+    "stock": 22,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "towel",
+    "material": "Stonewashed linen",
+    "colours": [
+      {
+        "name": "Natural",
+        "hex": "#d9cfba"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      },
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Pair",
+        "priceDelta": 0
+      },
+      {
+        "name": "Set of four",
+        "priceDelta": 18
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Iman F.",
+        "rating": 5,
+        "date": "2026-10-21",
+        "title": "Actually dries",
+        "body": "Linen does the job cotton leaves wet. Softer after three washes."
+      },
+      {
+        "author": "Ruth D.",
+        "rating": 4,
+        "date": "2026-09-12",
+        "title": "Creases",
+        "body": "No ironing in this house, so it stays crumpled. Fine by me."
+      }
+    ],
+    "tags": [
+      "set of 2",
+      "100% linen",
+      "50 x 70 cm"
+    ]
+  },
+  {
+    "slug": "oak-monitor-riser",
+    "name": "Oak Monitor Riser",
+    "description": "Solid white oak, 55 by 24 cm, lifting the screen 9 cm. The space underneath takes a full-size keyboard.",
+    "price": 88,
+    "currency": "USD",
+    "category": "Desk",
+    "brand": "Ironmonger",
+    "stock": 8,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "riser",
+    "material": "Solid white oak",
+    "colours": [
+      {
+        "name": "Oak",
+        "hex": "#b08a5a"
+      },
+      {
+        "name": "Walnut",
+        "hex": "#6b4a33"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Low, 7 cm",
+        "priceDelta": -10
+      },
+      {
+        "name": "Standard, 9 cm",
+        "priceDelta": 0
+      },
+      {
+        "name": "Tall, 12 cm",
+        "priceDelta": 12
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Karim S.",
+        "rating": 5,
+        "date": "2026-11-05",
+        "title": "Screen at eye level",
+        "body": "Shoulders stopped aching in a week. The shelf takes a full keyboard."
+      },
+      {
+        "author": "Lena P.",
+        "rating": 4,
+        "date": "2026-10-15",
+        "title": "Slight wobble",
+        "body": "Solid piece, but the felt pads need replacing on a glass desk."
+      }
+    ],
+    "badge": "low-stock",
+    "tags": [
+      "white oak",
+      "55 x 24 cm",
+      "9 cm rise"
+    ]
+  },
+  {
+    "slug": "brass-desk-lamp",
+    "name": "Brass Desk Lamp",
+    "description": "Patinated brass with a tilted shade and a braided cord. E27 socket, bulb not included.",
+    "price": 132,
+    "currency": "USD",
+    "category": "Desk",
+    "brand": "Ironmonger",
+    "stock": 4,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "lamp",
+    "material": "Patinated brass",
+    "colours": [
+      {
+        "name": "Brass",
+        "hex": "#b08d57"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Small",
+        "priceDelta": -18
+      },
+      {
+        "name": "Medium",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Adel M.",
+        "rating": 5,
+        "date": "2026-11-09",
+        "title": "Warm pool of light",
+        "body": "Brass has darkened nicely. The switch is where your hand expects it."
+      },
+      {
+        "author": "Sofia G.",
+        "rating": 4,
+        "date": "2026-09-25",
+        "title": "Bulb not included",
+        "body": "Worth knowing: buy an E27 bulb with it. Shade throws light to one side."
+      }
+    ],
+    "compareAtPrice": 160,
+    "badge": "sale",
+    "tags": [
+      "brass",
+      "E27",
+      "inline switch"
+    ]
+  },
+  {
+    "slug": "grid-notebook-a5",
+    "name": "Grid Notebook, A5",
+    "description": "192 pages of 100 gsm dot-grid paper, sewn so it opens flat.",
+    "price": 16,
+    "currency": "USD",
+    "category": "Desk",
+    "brand": "Ironmonger",
+    "stock": 31,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "notebook",
+    "material": "100 gsm paper",
+    "colours": [
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      },
+      {
+        "name": "Rust",
+        "hex": "#9b4a2b"
+      },
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "A6",
+        "priceDelta": -4
+      },
+      {
+        "name": "A5",
+        "priceDelta": 0
+      },
+      {
+        "name": "A4",
+        "priceDelta": 7
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Nour A.",
+        "rating": 5,
+        "date": "2026-11-13",
+        "title": "Opens flat",
+        "body": "Sewn binding means no fight to keep the page open. Paper takes fountain ink."
+      },
+      {
+        "author": "Dana W.",
+        "rating": 4,
+        "date": "2026-10-01",
+        "title": "Dots are faint",
+        "body": "Subtle grid, which I like, but not for anyone who needs strong guides."
+      }
+    ],
+    "badge": "new",
+    "tags": [
+      "A5",
+      "dot grid",
+      "192 pages"
+    ]
+  },
+  {
+    "slug": "felt-desk-mat",
+    "name": "Felt Desk Mat",
+    "description": "Five-millimetre wool felt, 80 by 40 cm, with a stitched edge. Dampens keyboard noise.",
+    "price": 44,
+    "currency": "USD",
+    "category": "Desk",
+    "brand": "Ironmonger",
+    "stock": 17,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "mat",
+    "material": "Wool felt",
+    "colours": [
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      },
+      {
+        "name": "Natural",
+        "hex": "#d9cfba"
+      },
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "60 x 35 cm",
+        "priceDelta": -8
+      },
+      {
+        "name": "80 x 40 cm",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Bilal K.",
+        "rating": 5,
+        "date": "2026-11-07",
+        "title": "Quiet keyboard",
+        "body": "Took the clatter out of a mechanical board. Edge stitching has held."
+      },
+      {
+        "author": "Emma C.",
+        "rating": 4,
+        "date": "2026-09-18",
+        "title": "Collects dust",
+        "body": "Wool grabs every crumb. Shake it out weekly and it looks new."
+      }
+    ],
+    "compareAtPrice": 56,
+    "tags": [
+      "wool felt",
+      "80 x 40 cm",
+      "stitched edge"
+    ]
+  },
+  {
+    "slug": "mechanical-pencil-05",
+    "name": "Mechanical Pencil, 0.5 mm",
+    "description": "Brass body, knurled grip, retractable lead sleeve. Takes standard 0.5 mm refills.",
+    "price": 22,
+    "currency": "USD",
+    "category": "Desk",
+    "brand": "Ironmonger",
+    "stock": 25,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "pencil",
+    "material": "Brass",
+    "colours": [
+      {
+        "name": "Brass",
+        "hex": "#b08d57"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "0.5 mm",
+        "priceDelta": 0
+      },
+      {
+        "name": "0.7 mm",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Hassan R.",
+        "rating": 5,
+        "date": "2026-10-30",
+        "title": "No wobble",
+        "body": "The sleeve does not rattle like the plastic one it replaced."
+      },
+      {
+        "author": "Ivy N.",
+        "rating": 4,
+        "date": "2026-09-14",
+        "title": "Weighty",
+        "body": "Lovely to draw with, tiring to write a long page."
+      }
+    ],
+    "tags": [
+      "0.5 mm",
+      "brass",
+      "refillable"
+    ]
+  },
+  {
+    "slug": "waxed-canvas-tote",
+    "name": "Waxed Canvas Tote",
+    "description": "18 oz waxed canvas with bridle leather handles and a riveted base, 38 by 34 cm.",
+    "price": 110,
+    "currency": "USD",
+    "category": "Bags",
+    "brand": "Ironmonger",
+    "stock": 7,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "tote",
+    "material": "18 oz waxed canvas",
+    "colours": [
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      },
+      {
+        "name": "Tan",
+        "hex": "#a97c50"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Standard",
+        "priceDelta": 0
+      },
+      {
+        "name": "Large",
+        "priceDelta": 22
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Mona S.",
+        "rating": 5,
+        "date": "2026-11-12",
+        "title": "Takes a laptop and lunch",
+        "body": "Stiff at first, softens into shape. Rain beads off it."
+      },
+      {
+        "author": "Gareth T.",
+        "rating": 4,
+        "date": "2026-10-06",
+        "title": "No inner pocket",
+        "body": "Wax marks the first week. After that it is a good bag."
+      }
+    ],
+    "compareAtPrice": 138,
+    "tags": [
+      "18 oz canvas",
+      "leather handles",
+      "38 x 34 cm"
+    ]
+  },
+  {
+    "slug": "leather-card-wallet",
+    "name": "Leather Card Wallet",
+    "description": "Vegetable-tanned leather, four card slots and a note pocket. Darkens with handling.",
+    "price": 64,
+    "currency": "USD",
+    "category": "Bags",
+    "brand": "Ironmonger",
+    "stock": 13,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "wallet",
+    "material": "Vegetable-tanned leather",
+    "colours": [
+      {
+        "name": "Tan",
+        "hex": "#a97c50"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Four slots",
+        "priceDelta": 0
+      },
+      {
+        "name": "Six slots",
+        "priceDelta": 9
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Layla H.",
+        "rating": 5,
+        "date": "2026-11-03",
+        "title": "Slim",
+        "body": "Four cards and a note, no bulk in a front pocket. Tan has gone honey coloured."
+      },
+      {
+        "author": "Owen F.",
+        "rating": 4,
+        "date": "2026-09-29",
+        "title": "Stiff at first",
+        "body": "Took two weeks to give. Stitching is even."
+      }
+    ],
+    "tags": [
+      "veg-tanned",
+      "4 slots",
+      "saddle-stitched"
+    ]
+  },
+  {
+    "slug": "weekender-duffel",
+    "name": "Weekender Duffel",
+    "description": "45 litre duffel in waxed canvas with a leather base and a detachable shoulder strap.",
+    "price": 195,
+    "currency": "USD",
+    "category": "Bags",
+    "brand": "Ironmonger",
+    "stock": 2,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "duffel",
+    "material": "Waxed canvas, leather base",
+    "colours": [
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      },
+      {
+        "name": "Tan",
+        "hex": "#a97c50"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "35 l",
+        "priceDelta": -25
+      },
+      {
+        "name": "45 l",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Rami D.",
+        "rating": 5,
+        "date": "2026-11-10",
+        "title": "Cabin sized at 45 l",
+        "body": "Two nights of clothes fit with room for shoes. Strap is comfortable."
+      },
+      {
+        "author": "Ana V.",
+        "rating": 4,
+        "date": "2026-10-12",
+        "title": "Heavy empty",
+        "body": "Built like a tent, which is the point, but it weighs before you pack."
+      }
+    ],
+    "compareAtPrice": 168,
+    "badge": "sale",
+    "tags": [
+      "45 l",
+      "waxed canvas",
+      "detachable strap"
+    ]
+  },
+  {
+    "slug": "wool-camp-blanket",
+    "name": "Wool Camp Blanket",
+    "description": "Recycled wool, 200 by 140 cm, whipstitched along the edge. Heavy enough to sit on.",
+    "price": 124,
+    "currency": "USD",
+    "category": "Outdoors",
+    "brand": "Ironmonger",
+    "stock": 5,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "blanket",
+    "material": "Recycled wool",
+    "colours": [
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      },
+      {
+        "name": "Rust",
+        "hex": "#9b4a2b"
+      },
+      {
+        "name": "Natural",
+        "hex": "#d9cfba"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "140 x 100 cm",
+        "priceDelta": -30
+      },
+      {
+        "name": "200 x 140 cm",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Tarek B.",
+        "rating": 5,
+        "date": "2026-11-14",
+        "title": "Warm on cold ground",
+        "body": "Sat on it in the desert at 4 degrees and stayed warm through the night."
+      },
+      {
+        "author": "Hilde J.",
+        "rating": 4,
+        "date": "2026-09-20",
+        "title": "Itchy against skin",
+        "body": "Fine over clothes or as a layer. Sheds a little at first."
+      }
+    ],
+    "tags": [
+      "200 x 140 cm",
+      "recycled wool",
+      "whipstitched"
+    ]
+  },
+  {
+    "slug": "canvas-rucksack",
+    "name": "Canvas Rucksack",
+    "description": "30 litre rucksack in waxed canvas with a leather flap, two side pockets and a padded back panel.",
+    "price": 148,
+    "currency": "USD",
+    "category": "Outdoors",
+    "brand": "Ironmonger",
+    "stock": 6,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "rucksack",
+    "material": "Waxed canvas",
+    "colours": [
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#3b3d40"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "20 l",
+        "priceDelta": -20
+      },
+      {
+        "name": "30 l",
+        "priceDelta": 0
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Samir E.",
+        "rating": 5,
+        "date": "2026-11-06",
+        "title": "Carries well",
+        "body": "Padded back does its job on a long walk. Flap keeps rain out."
+      },
+      {
+        "author": "Kate O.",
+        "rating": 4,
+        "date": "2026-10-02",
+        "title": "Few compartments",
+        "body": "One big space plus two pockets. Packing cubes help."
+      }
+    ],
+    "tags": [
+      "30 l",
+      "waxed canvas",
+      "padded back"
+    ]
+  },
+  {
+    "slug": "folding-camp-stool",
+    "name": "Folding Camp Stool",
+    "description": "Ash frame with a canvas seat, 32 cm high. Folds flat to 4 cm.",
+    "price": 58,
+    "currency": "USD",
+    "category": "Outdoors",
+    "brand": "Ironmonger",
+    "stock": 0,
+    "rating": 4,
+    "imageUrl": "",
+    "art": "stool",
+    "material": "Ash and canvas",
+    "colours": [
+      {
+        "name": "Natural",
+        "hex": "#d9cfba"
+      },
+      {
+        "name": "Olive",
+        "hex": "#5c6144"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "One",
+        "priceDelta": 0
+      },
+      {
+        "name": "Pair",
+        "priceDelta": 46
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Yara L.",
+        "rating": 4,
+        "date": "2026-10-25",
+        "title": "Folds flat",
+        "body": "Slides behind a car seat. Not for long dinners, but fine for a fire."
+      },
+      {
+        "author": "Miles A.",
+        "rating": 4,
+        "date": "2026-09-16",
+        "title": "Light but stable",
+        "body": "Held 95 kg without complaint on soft ground."
+      }
+    ],
+    "tags": [
+      "ash frame",
+      "32 cm",
+      "folds flat"
+    ]
+  },
+  {
+    "slug": "enamel-camp-cup",
+    "name": "Enamel Camp Cup",
+    "description": "300 ml enamel cup with a rolled rim. Weighs 140 g.",
+    "price": 14,
+    "currency": "USD",
+    "category": "Outdoors",
+    "brand": "Ironmonger",
+    "stock": 45,
+    "rating": 4.5,
+    "imageUrl": "",
+    "art": "cup",
+    "material": "Enamel over steel",
+    "colours": [
+      {
+        "name": "Cream",
+        "hex": "#e7dfcd"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26262a"
+      },
+      {
+        "name": "Rust",
+        "hex": "#9b4a2b"
+      }
+    ],
+    "sizes": [
+      {
+        "name": "300 ml",
+        "priceDelta": 0
+      },
+      {
+        "name": "450 ml",
+        "priceDelta": 4
+      }
+    ],
+    "reviews": [
+      {
+        "author": "Ziad N.",
+        "rating": 5,
+        "date": "2026-11-04",
+        "title": "Weighs nothing",
+        "body": "Packed for a week of hiking and forgot it was there."
+      },
+      {
+        "author": "Rana K.",
+        "rating": 4,
+        "date": "2026-09-27",
+        "title": "Hot rim",
+        "body": "No handle, so mind your fingers. Chips like the mug does."
+      }
+    ],
+    "tags": [
+      "300 ml",
+      "enamel",
+      "140 g"
+    ]
+  }
+]

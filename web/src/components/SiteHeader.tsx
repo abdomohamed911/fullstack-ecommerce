@@ -29,7 +29,7 @@ export function SiteHeader() {
   const megaRef = useRef<HTMLDivElement | null>(null);
 
   const offers = [
-    t("Up to 30% off the winter shelf, ends Sunday"),
+    t("Up to 30% off the winter shelf"),
     t("Free shipping on orders over $75"),
     t("Free repairs for life on everything we make"),
   ];

@@ -10,6 +10,14 @@ export interface SizeOption {
   priceDelta: number;
 }
 
+export interface ProductReview {
+  author: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+}
+
 export interface ProductDocument extends Document {
   slug: string;
   name: string;
@@ -26,6 +34,12 @@ export interface ProductDocument extends Document {
   colours: ColourOption[];
   /** Empty on a product sold as a single SKU; a non-zero delta moves the line price. */
   sizes: SizeOption[];
+  /** Which drawn render the storefront shows for this piece. */
+  art?: string;
+  material?: string;
+  compareAtPrice?: number;
+  badge?: string;
+  reviews: ProductReview[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +60,17 @@ const sizeOptionSchema = new Schema<SizeOption>(
   { _id: false },
 );
 
+const reviewSchema = new Schema<ProductReview>(
+  {
+    author: { type: String, required: true, trim: true },
+    rating: { type: Number, required: true, min: 0, max: 5 },
+    date: { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
+    body: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
 const productSchema = new Schema<ProductDocument>(
   {
     slug: { type: String, required: true, unique: true, trim: true, index: true },
@@ -61,6 +86,11 @@ const productSchema = new Schema<ProductDocument>(
     tags: { type: [String], default: [] },
     colours: { type: [colourOptionSchema], default: [] },
     sizes: { type: [sizeOptionSchema], default: [] },
+    art: { type: String, trim: true },
+    material: { type: String, trim: true },
+    compareAtPrice: { type: Number, min: 0 },
+    badge: { type: String, trim: true },
+    reviews: { type: [reviewSchema], default: [] },
   },
   { timestamps: true },
 );
