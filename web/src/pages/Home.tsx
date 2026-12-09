@@ -135,7 +135,7 @@ export function Home() {
 
   return (
     <>
-      <HeroCarousel hero={hero} />
+      <HeroCarousel hero={hero} catalogue={all} />
 
       <ul className="trust-strip" aria-label={t("What the shop promises")}>
         <li>
