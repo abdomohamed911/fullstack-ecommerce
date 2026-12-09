@@ -210,6 +210,36 @@ export function ProductDetail() {
         </div>
       </div>
 
+      <section className="band band-tint product-extras reveal" aria-labelledby="extras-title">
+        <h2 id="extras-title">The details</h2>
+        <dl className="extras-grid">
+          <div>
+            <dt>Material</dt>
+            <dd>{product.material ?? "See the notes above"}</dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd>{product.category}</dd>
+          </div>
+          <div>
+            <dt>Colours</dt>
+            <dd>{product.colours?.length ? product.colours.map((colour) => colour.name).join(", ") : "One finish"}</dd>
+          </div>
+          <div>
+            <dt>Sizes</dt>
+            <dd>{product.sizes?.length ? product.sizes.map((size) => size.name).join(", ") : "One size"}</dd>
+          </div>
+          <div>
+            <dt>Stock</dt>
+            <dd>{product.stock > 0 ? `${product.stock} on the shelf` : "Sold out"}</dd>
+          </div>
+          <div>
+            <dt>Shipping and repairs</dt>
+            <dd>Ships within two days. Repairs free for life.</dd>
+          </div>
+        </dl>
+      </section>
+
       {reviews.length > 0 ? (
         <section className="reviews" aria-labelledby="reviews-title">
           <h2 id="reviews-title">Reviews</h2>

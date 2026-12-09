@@ -4,6 +4,7 @@ import { IS_DEMO } from "./api/client";
 import { NavBar } from "./components/NavBar";
 import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./context/AuthContext";
+import { useRevealAll } from "./hooks/useReveal";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
 import { Home } from "./pages/Home";
@@ -21,6 +22,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  useRevealAll();
+
   return (
     <div className="app">
       <a className="skip-link" href="#main">

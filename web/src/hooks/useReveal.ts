@@ -52,3 +52,37 @@ export function useScrollProgress(): number {
 
   return progress;
 }
+
+/**
+ * Reveals every element with the `reveal` class as it scrolls into view. Mounted
+ * once by App so any section can opt in with a class instead of a ref.
+ */
+export function useRevealAll(): void {
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") {
+      document.querySelectorAll(".reveal").forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+    const scan = () => {
+      document.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => observer.observe(element));
+    };
+    scan();
+    const mutation = new MutationObserver(scan);
+    mutation.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutation.disconnect();
+    };
+  }, []);
+}
