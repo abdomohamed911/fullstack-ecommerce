@@ -111,16 +111,16 @@ export function SiteHeader() {
               ▾
             </span>
           </button>
-          <NavLink className="head-nav-link" to="/?category=Kitchen#shop">
+          <NavLink className="head-nav-link" to="/shelf/Kitchen">
             {categoryName("Kitchen", locale)}
           </NavLink>
-          <NavLink className="head-nav-link" to="/?category=Desk#shop">
+          <NavLink className="head-nav-link" to="/shelf/Desk">
             {categoryName("Desk", locale)}
           </NavLink>
-          <NavLink className="head-nav-link" to="/?category=Bags#shop">
+          <NavLink className="head-nav-link" to="/shelf/Bags">
             {categoryName("Bags", locale)}
           </NavLink>
-          <NavLink className="head-nav-link" to="/?category=Outdoors#shop">
+          <NavLink className="head-nav-link" to="/shelf/Outdoors">
             {categoryName("Outdoors", locale)}
           </NavLink>
           <Link className="head-nav-link head-nav-deal" to="/#deals">

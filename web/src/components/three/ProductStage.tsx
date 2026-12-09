@@ -77,6 +77,10 @@ interface ProductStageProps {
   spin?: number;
   /** Drag to turn the object. Off for decorative stages. */
   interactive?: boolean;
+  /** Backdrop colour of the studio box. */
+  bg?: string;
+  /** Camera distance: larger pulls the piece back, smaller fills the frame. */
+  distance?: number;
   className?: string;
 }
 
@@ -86,7 +90,7 @@ interface ProductStageProps {
  * shell with light panels on four sides, so metal reflects light at every angle
  * instead of going black when it turns away from the key.
  */
-export function ProductStage({ art, colour, spin = 0, interactive = true, className }: ProductStageProps) {
+export function ProductStage({ art, colour, spin = 0, interactive = true, bg = "#ece3d1", distance = 3.1, className }: ProductStageProps) {
   const model = (
     <group position={[0, 0.05, 0]}>
       {spin > 0 ? (
@@ -105,10 +109,10 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
       style={{ touchAction: "none" }}
       shadows
       dpr={[1, 1.8]}
-      camera={{ position: [1.15, 0.95, 3.1], fov: 34 }}
+      camera={{ position: [1.15, 0.95, distance], fov: 34 }}
       gl={{ antialias: true }}
     >
-      <color attach="background" args={["#ece3d1"]} />
+      <color attach="background" args={[bg]} />
       <ambientLight intensity={0.8} />
       <hemisphereLight args={["#ffffff", "#d9cdb6", 0.55]} />
       <directionalLight

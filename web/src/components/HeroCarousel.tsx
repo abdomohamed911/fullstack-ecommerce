@@ -4,6 +4,7 @@ import type { Product } from "../api/client";
 import { useI18n } from "../i18n";
 import { ArrowIcon } from "./icons";
 import { ItemArt } from "./ItemArt";
+import { ProductStage } from "./three/ProductStage";
 
 interface Slide {
   kicker: string;
@@ -95,8 +96,8 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="hero-slide" style={{ background: slide.tone }}>
-        <div className="hero-slide-copy">
+      <div className="hs-slide">
+        <div className="hs-copy">
           <p className="hero-kicker">{slide.kicker}</p>
           <h1 className="hero-title">{slide.title}</h1>
           <p className="hero-subline">{slide.subline}</p>
@@ -110,8 +111,19 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
           </div>
           <p className="hero-offer-badge">{slide.badge}</p>
         </div>
-        <div className="hero-slide-art">
-          {slide.product?.art ? <ItemArt art={slide.product.art} /> : <ItemArt art="duffel" />}
+        <div className="hs-art">
+          {slide.product?.art ? (
+            <ProductStage
+              art={slide.product.art}
+              colour="#26262a"
+              spin={0}
+              interactive={false}
+              bg="#0c0c0d"
+              distance={2.35}
+            />
+          ) : (
+            <ItemArt art="duffel" />
+          )}
           {slide.product ? (
             <p className="hero-art-price mono">
               {money(slide.product.price)}

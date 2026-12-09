@@ -7,6 +7,7 @@ import { useRevealAll } from "./hooks/useReveal";
 import { useI18n } from "./i18n";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
+import { CategoryPage } from "./pages/CategoryPage";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Orders } from "./pages/Orders";
@@ -47,6 +48,7 @@ export default function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/shelf/:category" element={<CategoryPage />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
