@@ -1,13 +1,19 @@
-# Ironmonger: full-stack e-commerce platform
+# Ironmonger: a full-stack storefront
 
-A personal project. A storefront built end to end: React and TypeScript on the front, Express
-and MongoDB behind it, Redis in front of the catalogue reads, Docker Compose to bring the whole
-thing up, and a k6 script for load.
+![The storefront home page](screenshots/storefront.png)
 
-**Try the interface:** <https://abdomohamed911.github.io/fullstack-ecommerce/> is a static build
-of the frontend with an in-browser mock standing in for the API, on a sample catalogue of 18 items.
-Search, filter, cart and checkout work there, but nothing is persisted and there is no server: the
-real API is the Express app in `api/`.
+A shop built end to end as a personal project: a React and TypeScript storefront, an Express API
+with MongoDB and Redis behind it, JWT accounts with hashed passwords, a cart stored per account
+with every price read server-side, orders that decrement stock atomically, Docker Compose for the
+whole stack, and a k6 load script.
+
+![A product page with colour and size options](screenshots/product-page.png)
+
+**Try the interface:** <https://abdomohamed911.github.io/fullstack-ecommerce/>
+
+That link is the static front-end build only. It runs against an in-browser mock of the API, not a
+hosted server, so the data is sample data and nothing is persisted. The Express API in `api/` is
+the real thing: it runs locally in the steps below and the test suite drives it over HTTP.
 
 ## What is in here
 
@@ -41,7 +47,39 @@ real API is the Express app in `api/`.
 | Validation | Zod | One schema per request, errors mapped to a 400 with field detail |
 | Load | k6 | Scriptable thresholds, nothing to install beyond the binary |
 
-## Quick start with Docker
+The fastest path is without Docker, because it needs no image build.
+
+1. Install the API dependencies and start it on its own.
+
+   ```bash
+   cd api
+   npm install
+   cp ../.env.example .env        # set JWT_SECRET; MONGO_URI defaults to a local MongoDB
+   npm run seed                   # the 18 designed pieces the shop shows
+   npm run dev                    # http://localhost:4000/api/health
+   ```
+
+2. Start the storefront in a second terminal. The dev server proxies `/api` to port 4000.
+
+   ```bash
+   cd web
+   npm install
+   npm run dev                    # http://localhost:5173
+   ```
+
+3. Sign in or create an account on the site, add something to the cart, and place an order. No
+   payment is taken and nothing ships.
+
+Notes that matter:
+
+- `MONGO_URI` is the only hard requirement. With no `REDIS_URL` the API falls back to an
+  in-process cache that implements the same interface, so the app runs with just MongoDB.
+- `npm run seed` writes the 18 designed pieces, upserted by slug, so a repeat run changes
+  nothing. `npm run seed -- --reset` clears the collection first.
+- `npm run seed:fixture` writes a separate 500-row generated catalogue for load and filter
+  testing. It is a dev fixture and is not what the shop ships.
+
+### With Docker
 
 ```bash
 cp .env.example .env        # set JWT_SECRET
@@ -59,25 +97,27 @@ On first start the API container waits for Mongo and Redis to report healthy, ru
 script (`SEED_ON_START=1`), then starts serving. Mongo data lives in the `mongo-data` volume,
 so the catalogue survives restarts; `docker compose down -v` resets it.
 
-## Running it without Docker
+## How it fits together
 
-```bash
-# API
-cd api
-npm install
-cp ../.env.example .env      # or export MONGO_URI / REDIS_URL / JWT_SECRET yourself
-npm run seed                 # the 18 designed pieces the shop shows
-npm run seed:fixture         # optional: the 500-row generated dev fixture
-npm run dev                  # http://localhost:4000
-
-# Web (second terminal)
-cd web
-npm install
-npm run dev                  # http://localhost:5173, proxies /api to :4000
+```
+ browser ──► React SPA (Vite build, static files)
+                │  fetch /api/...  with a bearer token
+                ▼
+            Express API ──► MongoDB (products, users, carts, saved items, orders)
+                │
+                └──► Redis cache in front of catalogue reads (60s TTL, prefix invalidation;
+                     falls back to an in-process Map when REDIS_URL is unset)
 ```
 
-With no `REDIS_URL` the API falls back to an in-process cache that implements the same
-interface, so the app runs with just MongoDB. That fallback is also what the tests use.
+- The front end holds no product data of its own: the catalogue, the cart, saved items, orders
+  and the session all come from the API.
+- The cart is keyed to the account. Every line is priced from the catalogue on the way out, with
+  the chosen size's delta applied, so a price sent by the browser is ignored. A signed-out
+  visitor's cart lives in the browser and is pushed to the account at sign-in.
+- Order placement reads prices from the database and decrements stock with a conditional update,
+  so two concurrent orders cannot both take the last unit.
+- Passwords are hashed with bcrypt and the hash column is `select: false`, so it never appears in
+  a response. Checkout card fields never leave the browser and are not stored.
 
 ## API
 
@@ -111,14 +151,9 @@ All routes are under `/api`. Authenticated routes take `Authorization: Bearer <t
 
 `X-Cache: hit|miss` on catalogue responses shows whether the read was served from Redis.
 
-## Architecture
+## Three decisions worth calling out
 
-```
-browser ──► nginx (SPA + /api proxy) ──► Express API ──┬──► MongoDB (products, users, orders)
-                                                       └──► Redis (catalogue cache, 60s TTL)
-```
-
-Three decisions worth calling out, because they are the parts that are usually wrong:
+These are the parts that are usually wrong in a project like this:
 
 1. **The client never sets a price.** `POST /orders` looks every product up by id, reads the
    price from the database, sums the total server-side, and ignores any price in the request
@@ -141,8 +176,13 @@ same JSON error shape (`{ error, message }`).
 cd api && npm test
 ```
 
-41 tests across four files, run against a real MongoDB instance started in memory
-(`mongodb-memory-server`), so the queries and indexes are the real thing:
+```bash
+cd api && npm test     # 69 tests, 8 files
+cd web && npm test     # 31 tests, 2 files
+```
+
+The API suite runs against a real MongoDB instance started in memory (`mongodb-memory-server`), so
+the queries and indexes are the real thing:
 
 | File | Covers |
 | --- | --- |
@@ -152,6 +192,7 @@ cd api && npm test
 | `tests/cart.test.ts` | auth required on every cart route, empty start, prices taken from the catalogue rather than the request, repeat add merging onto one line, refusing more than stock, quantity patch and removal, one user never seeing another's cart, emptying the cart |
 | `tests/variant.test.ts` | the chosen colour and size: the size delta moves the line price, an unoffered colour or size is refused in the cart and at checkout, two variants of one product stay two lines, and a variant survives from the cart through the order into order history |
 | `tests/wishlist.test.ts` | auth required, empty start, saving, no duplicates, live catalogue price, remove and clear, unknown product, one shopper's list kept from another's, a deleted product dropping out |
+| `tests/seed.test.ts` | the designed catalogue: 18 pieces with unique slugs, every one carrying an art key, a colour, a size and reviews, seeded into a database and seeded again without duplicates |
 | `tests/cache.test.ts` | the in-memory cache: TTL expiry, prefix deletion |
 
 The frontend suite is 31 tests. The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
@@ -230,7 +271,7 @@ fullstack-ecommerce/
       scripts/seedDesigned.ts  the 18 designed products the shop ships
       scripts/seed.ts        the 500-row generated dev fixture
       data/designed.json     the designed catalogue, exported from the storefront data
-    tests/                   41 tests against an in-memory MongoDB
+    tests/                   69 tests against an in-memory MongoDB
   web/
     src/api/client.ts        typed fetch client, token handling
     src/api/mock.ts          in-browser stand-in for the API, used by the demo build
@@ -277,6 +318,17 @@ same baked render as the demo and every product page offers the same colour and 
 `npm run seed:fixture` writes a separate 500-row generated catalogue for load and filter testing.
 It is a dev fixture: it is only ever written by that command, and no route, script or request a
 visitor can reach calls it.
+
+## What is deliberately not built
+
+- **No payments.** Checkout takes an address and a card-shaped form, creates an order in
+  `pending`, and stops there. The card never leaves the browser and is never stored.
+- **Nothing ships.** There is no fulfilment, no courier integration, no tracking.
+- **No email.** No order confirmations, no password reset, no verification.
+- **No review submission.** The reviews on each piece are catalogue copy.
+- **One currency, no tax, no shipping rules.** The total is the sum of the line prices.
+- **No rate limiting** in front of the API, and the JWT sits in `localStorage`.
+- **The public demo is the front end only**, running against an in-browser mock.
 
 ## Known limits
 
