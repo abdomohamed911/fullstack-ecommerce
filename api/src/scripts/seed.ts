@@ -1,127 +1,218 @@
 /**
- * Seeds the catalogue with deterministic demo products.
+ * Seeds the catalogue with a deterministic demo catalogue.
  *
- * Deterministic on purpose: the same seed always produces the same 500 items,
- * so a screenshot, a load test or a bug report can be reproduced exactly.
+ * The base items and their size and finish options are written by hand, so the
+ * names read like a real shop rather than a generated list. Every combination is
+ * enumerated in a fixed order, which keeps the seed reproducible: the same seed
+ * always produces the same rows, so a screenshot, a load test or a bug report can
+ * be repeated exactly.
  */
 import "dotenv/config";
 import { connectToDatabase, disconnectFromDatabase } from "../db";
 import { Product } from "../models/Product";
 
+type Kind =
+  | "cookware"
+  | "blade"
+  | "vessel"
+  | "board"
+  | "textile"
+  | "furniture"
+  | "light"
+  | "paper"
+  | "bag"
+  | "leather"
+  | "tool"
+  | "pen"
+  | "device";
+
+interface KindOptions {
+  sizes: [string, string, string];
+  finishes: [string, string];
+}
+
+const KIND_OPTIONS: Record<Kind, KindOptions> = {
+  cookware: { sizes: ["8 in", "10 in", "12 in"], finishes: ["seasoned", "enamel"] },
+  blade: { sizes: ["6 in", "8 in", "10 in"], finishes: ["walnut handle", "black handle"] },
+  vessel: { sizes: ["250 ml", "400 ml", "600 ml"], finishes: ["matte", "glazed"] },
+  board: { sizes: ["small", "medium", "large"], finishes: ["oiled", "raw"] },
+  textile: { sizes: ["small", "medium", "large"], finishes: ["natural", "charcoal"] },
+  furniture: { sizes: ["low", "standard", "tall"], finishes: ["oak", "walnut"] },
+  light: { sizes: ["small", "medium", "large"], finishes: ["brass", "black"] },
+  paper: { sizes: ["A6", "A5", "A4"], finishes: ["dot grid", "ruled"] },
+  bag: { sizes: ["small", "medium", "large"], finishes: ["waxed canvas", "dry canvas"] },
+  leather: { sizes: ["small", "medium", "large"], finishes: ["tan", "black"] },
+  tool: { sizes: ["small", "medium", "large"], finishes: ["steel", "black oxide"] },
+  pen: { sizes: ["fine", "medium", "broad"], finishes: ["brass", "black"] },
+  device: { sizes: ["compact", "standard", "large"], finishes: ["black", "silver"] },
+};
+
+interface BaseItem {
+  noun: string;
+  kind: Kind;
+}
+
 interface CategorySpec {
   category: string;
   basePrice: number;
-  nouns: string[];
-  brands: string[];
+  note: string;
+  items: BaseItem[];
 }
 
 const CATALOGUE: CategorySpec[] = [
   {
-    category: "Electronics",
-    basePrice: 89,
-    nouns: [
-      "Wireless Earbuds", "Mechanical Keyboard", "27-inch Monitor", "Portable SSD", "USB-C Hub",
-      "Noise-Cancelling Headphones", "Webcam", "Bluetooth Speaker", "Graphics Tablet",
-      "Smart Watch", "Docking Station", "Power Bank",
-    ],
-    brands: ["Volt", "Kestrel", "Nimbus", "Arcadia"],
-  },
-  {
-    category: "Home & Kitchen",
-    basePrice: 34,
-    nouns: [
-      "Cast Iron Skillet", "Pour-Over Kettle", "Chef Knife", "Bamboo Cutting Board",
-      "Vacuum Flask", "Stand Mixer", "Air Fryer", "Dinner Plate Set", "Espresso Tamper",
-      "Storage Jar Set", "Dish Rack", "Electric Grinder",
-    ],
-    brands: ["Hearth", "Copperfield", "Marlow", "Bramwell"],
-  },
-  {
-    category: "Fitness",
+    category: "Kitchen",
     basePrice: 42,
-    nouns: [
-      "Adjustable Dumbbell", "Yoga Mat", "Resistance Band Set", "Foam Roller", "Jump Rope",
-      "Kettlebell", "Pull-Up Bar", "Training Gloves", "Gym Bag", "Heart Rate Strap",
-      "Balance Board", "Weighted Vest",
+    note: "Hand wash and dry it fully before storing.",
+    items: [
+      { noun: "Cast Iron Skillet", kind: "cookware" },
+      { noun: "Carbon Steel Wok", kind: "cookware" },
+      { noun: "Copper Saucepan", kind: "cookware" },
+      { noun: "Chef Knife", kind: "blade" },
+      { noun: "Bread Knife", kind: "blade" },
+      { noun: "Paring Knife", kind: "blade" },
+      { noun: "Pour-Over Kettle", kind: "vessel" },
+      { noun: "Stoneware Mug", kind: "vessel" },
+      { noun: "Walnut Cutting Board", kind: "board" },
+      { noun: "Linen Apron", kind: "textile" },
     ],
-    brands: ["Ironline", "Tempo", "Basalt", "Stride"],
   },
   {
-    category: "Books",
-    basePrice: 18,
-    nouns: [
-      "Systems Design Handbook", "Algorithms Notebook", "Field Guide to APIs", "Data Modelling Primer",
-      "Testing Playbook", "Product Metrics Workbook", "Distributed Systems Notes",
-      "Interview Casebook", "Security Basics", "Writing at Work", "Statistics Refresher",
-      "Architecture Patterns",
+    category: "Desk",
+    basePrice: 56,
+    note: "Ships flat-packed with the fixings included.",
+    items: [
+      { noun: "Oak Monitor Riser", kind: "furniture" },
+      { noun: "Walnut Laptop Stand", kind: "furniture" },
+      { noun: "Felt Desk Mat", kind: "textile" },
+      { noun: "Brass Desk Lamp", kind: "light" },
+      { noun: "Task Lamp", kind: "light" },
+      { noun: "Ceramic Pen Pot", kind: "vessel" },
+      { noun: "Cable Tidy Tray", kind: "vessel" },
+      { noun: "Grid Notebook", kind: "paper" },
+      { noun: "Pocket Notebook", kind: "paper" },
+      { noun: "Leather Desk Pad", kind: "leather" },
     ],
-    brands: ["Northgate Press", "Ledger Books", "Marginalia", "Draft House"],
   },
   {
-    category: "Fashion",
-    basePrice: 55,
-    nouns: [
-      "Oxford Shirt", "Chino Trousers", "Wool Overcoat", "Canvas Sneakers", "Leather Belt",
-      "Merino Sweater", "Rain Shell", "Linen Shirt", "Denim Jacket", "Cotton Socks",
-      "Wool Scarf", "Weekender Bag",
+    category: "Bags",
+    basePrice: 88,
+    note: "Wax can be reapplied once a year with a cloth.",
+    items: [
+      { noun: "Waxed Canvas Tote", kind: "bag" },
+      { noun: "Weekender Duffel", kind: "bag" },
+      { noun: "Canvas Rucksack", kind: "bag" },
+      { noun: "Tool Roll", kind: "bag" },
+      { noun: "Bike Saddle Bag", kind: "bag" },
+      { noun: "Musette Bag", kind: "bag" },
+      { noun: "Dopp Kit", kind: "bag" },
+      { noun: "Leather Card Wallet", kind: "leather" },
+      { noun: "Passport Sleeve", kind: "leather" },
+      { noun: "Key Pouch", kind: "leather" },
     ],
-    brands: ["Rivermark", "Ashby", "Nord & Co", "Halden"],
-  },
-  {
-    category: "Beauty",
-    basePrice: 24,
-    nouns: [
-      "Face Cleanser", "Night Cream", "Vitamin C Serum", "Hair Clay", "Body Lotion",
-      "Lip Balm Trio", "Beard Oil", "Sunscreen SPF 50", "Clay Mask", "Scalp Brush",
-      "Hand Cream", "Shave Kit",
-    ],
-    brands: ["Cedar Lab", "Plainfolk", "Aster", "Kelp"],
-  },
-  {
-    category: "Toys",
-    basePrice: 29,
-    nouns: [
-      "Building Block Set", "Wooden Puzzle", "Remote Car", "Board Game", "Plush Bear",
-      "Marble Run", "Science Kit", "Card Game", "Model Kit", "Magnetic Tiles",
-      "Train Set", "Craft Box",
-    ],
-    brands: ["Tinker", "Pebble", "Brightbox", "Kaboodle"],
   },
   {
     category: "Outdoors",
-    basePrice: 76,
-    nouns: [
-      "Two-Person Tent", "Sleeping Bag", "Head Torch", "Trekking Poles", "Camp Stove",
-      "Dry Bag", "Hiking Backpack", "Water Filter", "Camp Chair", "Insulated Bottle",
-      "Compass", "First Aid Kit",
+    basePrice: 64,
+    note: "Field-tested in the rain; nothing here needs a dry day.",
+    items: [
+      { noun: "Wool Camp Blanket", kind: "textile" },
+      { noun: "Tarp Shelter", kind: "textile" },
+      { noun: "Folding Camp Stool", kind: "furniture" },
+      { noun: "Enamel Camp Cup", kind: "vessel" },
+      { noun: "Camp Kettle", kind: "cookware" },
+      { noun: "Dry Bag", kind: "bag" },
+      { noun: "Packing Cube", kind: "bag" },
+      { noun: "Camp Axe", kind: "tool" },
+      { noun: "Folding Saw", kind: "tool" },
+      { noun: "Head Torch", kind: "light" },
     ],
-    brands: ["Ridgeline", "Fell", "Campwell", "Northface Trail"],
   },
   {
-    category: "Office",
-    basePrice: 48,
-    nouns: [
-      "Standing Desk Converter", "Ergonomic Chair", "Desk Lamp", "Monitor Arm", "Notebook Set",
-      "Pen Case", "Whiteboard", "Cable Tray", "Footrest", "Laptop Stand",
-      "Document Tray", "Desk Mat",
+    category: "Textiles",
+    basePrice: 38,
+    note: "Wash cold, dry flat, and it keeps its shape.",
+    items: [
+      { noun: "Wool Throw", kind: "textile" },
+      { noun: "Linen Tea Towels", kind: "textile" },
+      { noun: "Cotton Bath Towel", kind: "textile" },
+      { noun: "Canvas Cushion Cover", kind: "textile" },
+      { noun: "Wool Socks", kind: "textile" },
+      { noun: "Linen Napkins", kind: "textile" },
+      { noun: "Bed Linen Set", kind: "textile" },
+      { noun: "Cotton Robe", kind: "textile" },
+      { noun: "Wool Scarf", kind: "textile" },
+      { noun: "Canvas Laundry Bag", kind: "textile" },
     ],
-    brands: ["Gridworks", "Quill", "Meridian", "Cobalt"],
   },
   {
-    category: "Automotive",
-    basePrice: 39,
-    nouns: [
-      "Dash Camera", "Tyre Inflator", "Car Vacuum", "Phone Mount", "Jump Starter",
-      "Seat Organiser", "Microfibre Set", "Windscreen Shade", "Tool Roll", "OBD Reader",
-      "Cooler Box", "Emergency Kit",
+    category: "Stationery",
+    basePrice: 14,
+    note: "Paper stock is 100 gsm throughout.",
+    items: [
+      { noun: "Hardback Notebook", kind: "paper" },
+      { noun: "Sketchbook", kind: "paper" },
+      { noun: "Letterpress Cards", kind: "paper" },
+      { noun: "Desk Calendar", kind: "paper" },
+      { noun: "Index Cards", kind: "paper" },
+      { noun: "Brass Pen", kind: "pen" },
+      { noun: "Mechanical Pencil", kind: "pen" },
+      { noun: "Fountain Pen", kind: "pen" },
+      { noun: "Ink Bottle", kind: "vessel" },
+      { noun: "Pencil Case", kind: "bag" },
     ],
-    brands: ["Torque", "Lane", "Pitline", "Overland"],
   },
-];
-
-const ADJECTIVES = [
-  "Compact", "Pro", "Lite", "Studio", "Rugged",
-  "Everyday", "Signature", "Ultra", "Classic", "Essential",
+  {
+    category: "Lighting",
+    basePrice: 96,
+    note: "E27 fitting, bulb not included.",
+    items: [
+      { noun: "Wall Sconce", kind: "light" },
+      { noun: "Pendant Lamp", kind: "light" },
+      { noun: "Floor Lamp", kind: "light" },
+      { noun: "Table Lamp", kind: "light" },
+      { noun: "Reading Light", kind: "light" },
+      { noun: "Work Light", kind: "light" },
+      { noun: "Night Light", kind: "light" },
+      { noun: "Clip Lamp", kind: "light" },
+      { noun: "Picture Light", kind: "light" },
+      { noun: "Lantern", kind: "light" },
+    ],
+  },
+  {
+    category: "Tools",
+    basePrice: 32,
+    note: "Comes with a two-year guarantee against defects.",
+    items: [
+      { noun: "Claw Hammer", kind: "tool" },
+      { noun: "Screwdriver Set", kind: "tool" },
+      { noun: "Combination Square", kind: "tool" },
+      { noun: "Chisel Set", kind: "tool" },
+      { noun: "Hand Plane", kind: "tool" },
+      { noun: "Tape Measure", kind: "tool" },
+      { noun: "Hacksaw", kind: "tool" },
+      { noun: "Pliers", kind: "tool" },
+      { noun: "Spirit Level", kind: "tool" },
+      { noun: "Sharpening Stone", kind: "tool" },
+    ],
+  },
+  {
+    category: "Audio",
+    basePrice: 120,
+    note: "Ships with the cables and adapters shown.",
+    items: [
+      { noun: "Bookshelf Speakers", kind: "device" },
+      { noun: "Turntable", kind: "device" },
+      { noun: "Headphones", kind: "device" },
+      { noun: "Portable Radio", kind: "device" },
+      { noun: "Cable Set", kind: "device" },
+      { noun: "Stand Mounts", kind: "device" },
+      { noun: "Phono Preamp", kind: "device" },
+      { noun: "Speaker Stands", kind: "device" },
+      { noun: "Desk Microphone", kind: "device" },
+      { noun: "Record Brush", kind: "device" },
+    ],
+  },
 ];
 
 export interface GeneratedProduct {
@@ -138,7 +229,7 @@ export interface GeneratedProduct {
   tags: string[];
 }
 
-/** Small deterministic PRNG so runs are reproducible. */
+/** Small deterministic PRNG so stock and rating are reproducible too. */
 function mulberry32(seed: number): () => number {
   let state = seed;
   return () => {
@@ -150,45 +241,61 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-export function generateProducts(count: number, seed = 20261209): GeneratedProduct[] {
-  const random = mulberry32(seed);
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Every base item with each of its size and finish options, in a fixed order. */
+export function catalogueCombinations(): GeneratedProduct[] {
+  const random = mulberry32(20261209);
+  const products: GeneratedProduct[] = [];
+
+  for (const spec of CATALOGUE) {
+    for (const item of spec.items) {
+      const options = KIND_OPTIONS[item.kind];
+      for (const size of options.sizes) {
+        for (const finish of options.finishes) {
+          const name = `${item.noun}, ${size}, ${finish}`;
+          const slug = slugify(name);
+          const sizeFactor = 1 + options.sizes.indexOf(size) * 0.18;
+          const price = Math.max(4.99, Math.round(spec.basePrice * sizeFactor) - 0.01);
+          const stock = random() < 0.07 ? 0 : 4 + Math.floor(random() * 90);
+          const rating = Math.round((3.4 + random() * 1.6) * 10) / 10;
+
+          products.push({
+            slug,
+            name,
+            description: `${item.noun}, ${size}, ${finish}. ${spec.note}`,
+            price,
+            currency: "USD",
+            category: spec.category,
+            brand: "Halden",
+            stock,
+            rating,
+            imageUrl: `https://images.example.com/halden/${slug}.jpg`,
+            tags: [slugify(spec.category), slugify(item.kind), slugify(size), slugify(finish)],
+          });
+        }
+      }
+    }
+  }
+
+  return products;
+}
+
+export function generateProducts(count: number): GeneratedProduct[] {
+  const combinations = catalogueCombinations();
   const products: GeneratedProduct[] = [];
   const used = new Set<string>();
-  let index = 0;
 
-  while (products.length < count) {
-    const spec = CATALOGUE[index % CATALOGUE.length] as CategorySpec;
-    const noun = spec.nouns[Math.floor(index / CATALOGUE.length) % spec.nouns.length] as string;
-    const adjective = ADJECTIVES[Math.floor(random() * ADJECTIVES.length)] as string;
-    const brand = spec.brands[Math.floor(random() * spec.brands.length)] as string;
-    const variant = 100 + Math.floor(random() * 900);
-    index += 1;
-
-    const name = `${adjective} ${noun} ${variant}`;
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    if (used.has(slug)) continue;
-    used.add(slug);
-
-    const price = Math.max(4.99, Math.round(spec.basePrice * (0.6 + random() * 1.4)) - 0.01);
-    const stock = random() < 0.08 ? 0 : Math.floor(random() * 120);
-    const rating = Math.round((3.2 + random() * 1.8) * 10) / 10;
-
-    products.push({
-      slug,
-      name,
-      description:
-        `${name} is demo catalogue data generated by the seed script: a ` +
-        `${adjective.toLowerCase()} ${noun.toLowerCase()} in the ${spec.category} category, ` +
-        `priced and stocked so the storefront has realistic results to page, filter and load test.`,
-      price,
-      currency: "USD",
-      category: spec.category,
-      brand,
-      stock,
-      rating,
-      imageUrl: `https://picsum.photos/seed/${slug}/600/400`,
-      tags: [...new Set([spec.category.toLowerCase().replace(/[^a-z]+/g, "-"), brand.toLowerCase(), adjective.toLowerCase()])],
-    });
+  for (const product of combinations) {
+    if (products.length >= count) break;
+    if (used.has(product.slug)) continue;
+    used.add(product.slug);
+    products.push(product);
   }
 
   return products;
@@ -200,44 +307,57 @@ async function main(): Promise<void> {
   const count = countArg ? Number(countArg.split("=")[1]) : 500;
   const reset = args.includes("--reset");
 
+  if (!Number.isFinite(count) || count < 1) {
+    console.error("[seed] --count must be a positive number");
+    process.exitCode = 1;
+    return;
+  }
+
+  const available = catalogueCombinations().length;
+  if (count > available) {
+    console.warn(`[seed] the base catalogue has ${available} combinations; seeding ${available} products`);
+  }
+
   const uri = process.env.MONGO_URI ?? "mongodb://localhost:27017/storefront";
   await connectToDatabase(uri);
 
-  if (reset) {
-    const deleted = await Product.deleteMany({});
-    console.log(`[seed] removed ${deleted.deletedCount} existing products`);
+  try {
+    if (reset) {
+      const deleted = await Product.deleteMany({});
+      console.log(`[seed] removed ${deleted.deletedCount} existing products`);
+    }
+
+    const products = generateProducts(Math.min(count, available));
+    let inserted = 0;
+    let updated = 0;
+
+    for (let start = 0; start < products.length; start += 100) {
+      const chunk = products.slice(start, start + 100);
+      const result = await Product.bulkWrite(
+        chunk.map((product) => ({
+          updateOne: {
+            filter: { slug: product.slug },
+            update: { $set: product },
+            upsert: true,
+          },
+        })),
+        { ordered: false },
+      );
+      inserted += result.upsertedCount;
+      updated += result.modifiedCount;
+    }
+
+    const total = await Product.countDocuments();
+    console.log(`[seed] generated ${products.length} products: ${inserted} inserted, ${updated} updated`);
+    console.log(`[seed] catalogue now holds ${total} products`);
+  } finally {
+    await disconnectFromDatabase();
   }
-
-  const products = generateProducts(count);
-  let inserted = 0;
-  let updated = 0;
-
-  for (let start = 0; start < products.length; start += 100) {
-    const chunk = products.slice(start, start + 100);
-    const result = await Product.bulkWrite(
-      chunk.map((product) => ({
-        updateOne: {
-          filter: { slug: product.slug },
-          update: { $set: product },
-          upsert: true,
-        },
-      })),
-      { ordered: false },
-    );
-    inserted += result.upsertedCount;
-    updated += result.modifiedCount;
-  }
-
-  const total = await Product.countDocuments();
-  console.log(`[seed] generated ${products.length} products: ${inserted} inserted, ${updated} updated`);
-  console.log(`[seed] catalogue now holds ${total} products`);
-
-  await disconnectFromDatabase();
 }
 
-if (require.main === module) {
+if (process.argv[1] && process.argv[1].endsWith("seed.ts")) {
   main().catch((error: unknown) => {
     console.error("[seed] failed:", error);
-    process.exit(1);
+    process.exitCode = 1;
   });
 }

@@ -87,6 +87,19 @@ describe("GET /api/products", () => {
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
 
+  it("sorts by name ascending", async () => {
+    const response = await request(context.app).get("/api/products?sort=name");
+    const names = response.body.items.map((item: { name: string }) => item.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    expect(names[0]).toBe("Cheap Lamp");
+  });
+
+  it("rejects an unknown sort value", async () => {
+    const response = await request(context.app).get("/api/products?sort=cheapest");
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("validation_failed");
+  });
+
   it("searches the text index", async () => {
     const response = await request(context.app).get("/api/products?q=USB");
     expect(response.body.items.map((item: { slug: string }) => item.slug)).toEqual(["usb-hub"]);

@@ -12,7 +12,7 @@ const listQuerySchema = z.object({
   brand: z.string().trim().min(1).max(60).optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
-  sort: z.enum(["newest", "price_asc", "price_desc", "rating"]).default("newest"),
+  sort: z.enum(["newest", "price_asc", "price_desc", "rating", "name"]).default("newest"),
   page: z.coerce.number().int().min(1).max(500).default(1),
   limit: z.coerce.number().int().min(1).max(60).default(12),
 });
@@ -41,6 +41,7 @@ const SORT_SPECS: Record<string, Record<string, SortOrder>> = {
   price_asc: { price: 1 },
   price_desc: { price: -1 },
   rating: { rating: -1, createdAt: -1 },
+  name: { name: 1 },
 };
 
 const CACHE_PREFIX = "products:";
