@@ -90,3 +90,77 @@ describe("orders", () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 });
+
+describe("cart variants in the demo build", () => {
+  it("prices the line with the size delta and keeps the chosen variant", async () => {
+    const api = createMockApi();
+    await api.login("shopper@example.com", "password123");
+    const { items } = await api.listProducts({ limit: 60 });
+    const sized = items.find((item) => (item.sizes?.length ?? 0) > 0 && (item.colours?.length ?? 0) > 0);
+    expect(sized).toBeTruthy();
+
+    const size = sized!.sizes!.find((option) => option.priceDelta > 0) ?? sized!.sizes![0]!;
+    const colour = sized!.colours![0]!;
+    const cart = await api.addToCart(sized!._id, 1, colour.name, size.name);
+
+    expect(cart.items[0]).toMatchObject({ colour: colour.name, size: size.name });
+    expect(cart.items[0]?.unitPrice).toBe(Math.round((sized!.price + size.priceDelta) * 100) / 100);
+  });
+
+  it("refuses a colour the piece is not sold in", async () => {
+    const api = createMockApi();
+    await api.login("shopper@example.com", "password123");
+    const { items } = await api.listProducts({ limit: 60 });
+    const sized = items.find((item) => (item.colours?.length ?? 0) > 0)!;
+    await expect(api.addToCart(sized._id, 1, "Chartreuse")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("carries the chosen variant from the cart into the order and its history", async () => {
+    const api = createMockApi();
+    await api.login("shopper@example.com", "password123");
+    const { items } = await api.listProducts({ limit: 60 });
+    const sized = items.find((item) => (item.sizes?.length ?? 0) > 0 && (item.colours?.length ?? 0) > 0)!;
+    const size = sized.sizes![0]!;
+    const colour = sized.colours![1] ?? sized.colours![0]!;
+
+    const cart = await api.addToCart(sized._id, 1, colour.name, size.name);
+    const line = cart.items[0]!;
+    const placed = await api.createOrder(
+      [{ productId: line.productId, quantity: line.quantity, colour: line.colour, size: line.size }],
+      address,
+    );
+
+    expect(placed.order.items[0]).toMatchObject({ colour: colour.name, size: size.name });
+    const history = await api.myOrders();
+    expect(history.orders[0]?.items[0]).toMatchObject({ colour: colour.name, size: size.name });
+  });
+});
+
+describe("saved items in the demo build", () => {
+  it("saves, de-duplicates, removes and clears", async () => {
+    const api = createMockApi();
+    await api.login("shopper@example.com", "password123");
+    const { items } = await api.listProducts({ limit: 60 });
+    const first = items[0]!;
+    const second = items[1]!;
+
+    expect((await api.getWishlist()).count).toBe(0);
+    await api.addToWishlist(first._id);
+    const twice = await api.addToWishlist(first._id);
+    expect(twice.count).toBe(1);
+
+    await api.addToWishlist(second._id);
+    const removed = await api.removeFromWishlist(first._id);
+    expect(removed.items.map((item) => item._id)).toEqual([second._id]);
+
+    expect((await api.clearWishlist()).count).toBe(0);
+  });
+
+  it("returns the catalogue price for a saved item", async () => {
+    const api = createMockApi();
+    await api.login("shopper@example.com", "password123");
+    const { items } = await api.listProducts({ limit: 60 });
+    const saved = await api.addToWishlist(items[0]!._id);
+    expect(saved.items[0]?.price).toBe(items[0]!.price);
+  });
+});

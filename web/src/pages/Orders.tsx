@@ -57,7 +57,11 @@ export function Orders() {
               {order.items.map((item) => (
                 <li key={item.productId}>
                   <span>
-                    {itemName(CATALOGUE.find((entry) => entry.name === item.name)?.slug ?? "", locale, item.name)} × {item.quantity}
+                    {itemName(CATALOGUE.find((entry) => entry.name === item.name)?.slug ?? "", locale, item.name)}
+                    {[item.colour, item.size].filter(Boolean).length > 0
+                      ? ` · ${[item.colour, item.size].filter(Boolean).join(" / ")}`
+                      : ""}{" "}
+                    × {item.quantity}
                   </span>
                   <span className="mono">{money(item.unitPrice * item.quantity)}</span>
                 </li>

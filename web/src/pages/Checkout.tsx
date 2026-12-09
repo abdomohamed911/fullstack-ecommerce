@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type Order, type ShippingAddress } from "../api/client";
 import { useCart } from "../context/CartContext";
+import { variantLabel } from "../lib/cart";
 import { itemName, useDocTitle, useI18n } from "../i18n";
 
 /** Test values only: no payment is taken and nothing ships, so nothing real should be typed here. */
@@ -142,7 +143,12 @@ export function Checkout() {
     setError(null);
     try {
       const result = await api.createOrder(
-        lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+        lines.map((line) => ({
+          productId: line.productId,
+          quantity: line.quantity,
+          colour: line.colour,
+          size: line.size,
+        })),
         address,
       );
       setOrder(result.order);
@@ -354,7 +360,7 @@ export function Checkout() {
               <li key={keyFor(line)}>
                 <span>
                   {itemName(line.slug, locale, line.name)}
-                  {line.variant ? <span className="summary-variant"> · {line.variant}</span> : null} × {line.quantity}
+                  {variantLabel(line) ? <span className="summary-variant"> · {variantLabel(line)}</span> : null} × {line.quantity}
                 </span>
                 <span className="mono">{money(line.unitPrice * line.quantity)}</span>
               </li>

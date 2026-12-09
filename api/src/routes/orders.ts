@@ -19,6 +19,8 @@ const createOrderSchema = z.object({
       z.object({
         productId: z.string().trim().min(1),
         quantity: z.number().int().min(1).max(50),
+        colour: z.string().trim().max(40).optional(),
+        size: z.string().trim().max(40).optional(),
       }),
     )
     .min(1)
@@ -46,6 +48,8 @@ function serializeOrder(order: OrderDocument) {
       name: item.name,
       unitPrice: item.unitPrice,
       quantity: item.quantity,
+      colour: item.colour,
+      size: item.size,
     })),
     shippingAddress: order.shippingAddress,
     createdAt: order.createdAt,
@@ -80,12 +84,24 @@ export function ordersRouter(options: OrdersRouterOptions): Router {
             "insufficient_stock",
           );
         }
-        total += product.price * line.quantity;
+        if (line.colour && !(product.colours ?? []).some((option) => option.name === line.colour)) {
+          throw new HttpError(400, `${product.name} does not come in ${line.colour}`, "unknown_variant");
+        }
+        if (line.size && !(product.sizes ?? []).some((option) => option.name === line.size)) {
+          throw new HttpError(400, `${product.name} is not made in ${line.size}`, "unknown_variant");
+        }
+        const delta = line.size
+          ? (product.sizes ?? []).find((option) => option.name === line.size)?.priceDelta ?? 0
+          : 0;
+        const unitPrice = Math.round((product.price + delta) * 100) / 100;
+        total += unitPrice * line.quantity;
         return {
           product: product._id,
           name: product.name,
-          unitPrice: product.price,
+          unitPrice,
           quantity: line.quantity,
+          colour: line.colour,
+          size: line.size,
         };
       });
 

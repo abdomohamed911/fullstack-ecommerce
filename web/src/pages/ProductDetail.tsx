@@ -112,15 +112,14 @@ export function ProductDetail() {
   const reviews = baseReviews.map((review, index) => ({ ...review, ...(text.reviews[index] ?? {}) }));
   const soldOut = product.stock <= 0;
   const was = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice : null;
-  const variantLabel = [colour ? colourName(colour.name, locale) : null, size ? sizeName(size.name, locale) : null]
-    .filter(Boolean)
-    .join(" / ");
+  const pickedColour = colour ? colourName(colour.name, locale) : undefined;
+  const pickedSize = size ? sizeName(size.name, locale) : undefined;
   const saved = has(product._id);
   const listJoin = locale === "ar" ? "، " : ", ";
 
   function addToCart() {
     if (!product) return;
-    add(product, { quantity, variant: variantLabel, unitPrice: price });
+    add(product, { quantity, colour: pickedColour, size: pickedSize });
     setAdded(true);
   }
 

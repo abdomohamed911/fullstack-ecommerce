@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { variantLabel } from "../lib/cart";
 import { itemName, useDocTitle, useI18n } from "../i18n";
 
 export function Cart() {
@@ -30,7 +31,7 @@ export function Cart() {
               <div className="cart-item">
                 <Link to={`/product/${line.slug}`}>{name}</Link>
                 <p className="cart-meta">
-                  {line.variant ? `${line.variant} · ` : ""}
+                  {variantLabel(line) ? `${variantLabel(line)} · ` : ""}
                   {t("{price} each", { price: money(line.unitPrice) })}
                 </p>
               </div>

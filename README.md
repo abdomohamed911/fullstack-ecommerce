@@ -12,9 +12,10 @@ real API is the Express app in `api/`.
 ## What is in here
 
 - **`web/`**: React 18 + TypeScript single-page app built with Vite: catalogue with search,
-  category filter, sorting and pagination; product detail; server-side cart that works signed
-  out (browser only) and follows the account once signed in; checkout; order history;
-  register/sign-in. Every one of those reads from the API; nothing is hard-coded in the page.
+  category filter, sorting and pagination; product detail with colour and size options; cart and
+  saved items that work signed out (browser only) and follow the account once signed in;
+  checkout; order history; register/sign-in. Every one of those reads from the API; nothing is
+  hard-coded in the page.
 - **`api/`**: Express REST API in TypeScript: JWT auth with bcrypt password hashing,
   role-based middleware, product catalogue with a Redis read-through cache, order placement
   with atomic stock decrements, Zod request validation, centralised error handling.
@@ -91,10 +92,14 @@ All routes are under `/api`. Authenticated routes take `Authorization: Bearer <t
 | PATCH | `/products/:slug` | admin | Update a product |
 | DELETE | `/products/:slug` | admin | Delete a product |
 | GET | `/cart` | user | The caller's server-side cart, priced from the catalogue |
-| POST | `/cart/items` | user | Add `{ productId, quantity, colour?, size? }`; merges onto the same line |
+| POST | `/cart/items` | user | Add `{ productId, quantity, colour?, size? }`; merges onto the same line, and a colour or size the product does not offer is refused |
 | PATCH | `/cart/items/:productId` | user | Set the quantity; `0` removes the line |
 | DELETE | `/cart/items/:productId` | user | Remove the line |
 | DELETE | `/cart` | user | Empty the cart |
+| GET | `/wishlist` | user | Saved items, read back from the catalogue |
+| POST | `/wishlist/items` | user | Save `{ productId }`; saving the same piece twice keeps one entry |
+| DELETE | `/wishlist/items/:productId` | user | Remove one saved item |
+| DELETE | `/wishlist` | user | Empty the saved list |
 | POST | `/orders` | user | Place an order from `{ items: [{ productId, quantity }], shippingAddress }` |
 | GET | `/orders/mine` | user | The caller's orders |
 | GET | `/orders/:id` | owner/admin | One order |
@@ -141,9 +146,11 @@ cd api && npm test
 | `tests/products.test.ts` | listing, pagination, cache miss then hit, category and price filters, sorting by price and name, rejected sort values, text search, 404s, admin-only writes, cache invalidation on write |
 | `tests/orders.test.ts` | server-side pricing, stock decrement, refusing to oversell, unknown product, validation, per-user order isolation, admin status changes |
 | `tests/cart.test.ts` | auth required on every cart route, empty start, prices taken from the catalogue rather than the request, repeat add merging onto one line, refusing more than stock, quantity patch and removal, one user never seeing another's cart, emptying the cart |
+| `tests/variant.test.ts` | the chosen colour and size: the size delta moves the line price, an unoffered colour or size is refused in the cart and at checkout, two variants of one product stay two lines, and a variant survives from the cart through the order into order history |
+| `tests/wishlist.test.ts` | auth required, empty start, saving, no duplicates, live catalogue price, remove and clear, unknown product, one shopper's list kept from another's, a deleted product dropping out |
 | `tests/cache.test.ts` | the in-memory cache: TTL expiry, prefix deletion |
 
-The frontend suite is 25 tests. The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
+The frontend suite is 31 tests. The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
 its logic is unit-tested with Vitest:
 
 ```bash
@@ -152,8 +159,8 @@ cd web && npm test
 
 | File | Covers |
 | --- | --- |
-| `tests/cart.test.ts` | merging a repeat add, clamping to stock, removing at zero, separate lines per variant, size price differences, unit counts, totals without floating point drift |
-| `tests/mock-api.test.ts` | pagination, category filter, search across names and tags, sorting, 404 on a missing item, 401 before sign-in, pricing and stock decrement on order, refusing to oversell |
+| `tests/cart.test.ts` | merging a repeat add, clamping to stock, removing at zero, separate lines per variant, the colour and size kept on the line, size price differences, unit counts, totals without floating point drift |
+| `tests/mock-api.test.ts` | pagination, category filter, search across names and tags, sorting, 404 on a missing item, 401 before sign-in, pricing and stock decrement on order, refusing to oversell, variant pricing and refusal, a variant carried into the order and its history, saved items saving, de-duplicating, removing and clearing |
 
 There are no component or browser tests yet.
 
@@ -178,6 +185,8 @@ POST /api/cart/items above stock -> 409 error=insufficient_stock
 PATCH /api/cart/items/:id -> 200 count=5 total=526
 DELETE /api/cart/items/:id -> 200 count=3 total=267
 GET /api/cart without a token -> 401
+POST /api/wishlist/items -> 201 count=1
+GET /api/wishlist -> 200 items=1 price read from the catalogue
 POST /api/orders -> 201 total=27.98 status=pending
 stock for that product after ordering 2: 38
 GET /api/orders/mine -> 200 orders=1
@@ -263,6 +272,9 @@ cd web && npm run build:demo
   httpOnly cookie with CSRF protection is the safer choice for a real store.
 - The cache is read-through with coarse invalidation; at higher write volume per-document
   invalidation or shorter per-key TTLs would waste fewer reads.
-- The cart is stored per account on the server; a signed-out visitor's cart lives in
-  `localStorage` and is pushed to the server when they sign in.
+- The cart and the saved items are stored per account on the server; a signed-out visitor's
+  copies live in `localStorage` and are pushed to the server when they sign in.
+- The seeded catalogue sells each size and finish as its own product, so those products have no
+  colour or size options to pick. The variant path is covered by tests and by any product that
+  declares options.
 - One service each, and no rate limiting in front of the API.

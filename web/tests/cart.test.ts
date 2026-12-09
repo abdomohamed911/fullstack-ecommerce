@@ -8,6 +8,7 @@ import {
   removeLine,
   setLineQuantity,
   toCents,
+  variantLabel,
   type CartLine,
 } from "../src/lib/cart";
 
@@ -102,29 +103,47 @@ describe("removeLine", () => {
 });
 
 describe("variants", () => {
+  const sized = product({
+    price: 18,
+    colours: [
+      { name: "Sand", hex: "#d8c9a3" },
+      { name: "Slate", hex: "#5b6169" },
+    ],
+    sizes: [
+      { name: "Small", priceDelta: 0 },
+      { name: "Large", priceDelta: 6 },
+    ],
+  });
+
   it("keeps two variants of the same product as separate lines", () => {
-    const lines = addLine([], product(), { variant: "Sand / Small", unitPrice: 18 });
-    const both = addLine(lines, product(), { variant: "Slate / Large", unitPrice: 24 });
+    const lines = addLine([], sized, { colour: "Sand", size: "Small" });
+    const both = addLine(lines, sized, { colour: "Slate", size: "Large" });
     expect(both).toHaveLength(2);
     expect(both.map((entry) => entry.unitPrice)).toEqual([18, 24]);
   });
 
   it("merges a repeat add of the same variant", () => {
-    const once = addLine([], product(), { variant: "Sand / Small" });
-    const twice = addLine(once, product(), { variant: "Sand / Small" });
+    const once = addLine([], sized, { colour: "Sand", size: "Small" });
+    const twice = addLine(once, sized, { colour: "Sand", size: "Small" });
     expect(twice).toHaveLength(1);
     expect(twice[0]?.quantity).toBe(2);
   });
 
+  it("carries the chosen colour and size on the line", () => {
+    const lines = addLine([], sized, { colour: "Slate", size: "Large" });
+    expect(lines[0]).toMatchObject({ colour: "Slate", size: "Large" });
+    expect(variantLabel(lines[0]!)).toBe("Slate / Large");
+  });
+
   it("carries a size price difference into the line total", () => {
-    const lines = addLine([], product(), { variant: "Slate / Large", unitPrice: 24, quantity: 2 });
+    const lines = addLine([], sized, { colour: "Slate", size: "Large", quantity: 2 });
     expect(cartTotal(lines)).toBe(48);
   });
 
   it("removes only the variant that was asked for", () => {
-    const lines = [line({ variant: "Sand" }), line({ variant: "Slate" })];
-    const left = removeLine(lines, lineKey({ productId: "demo-1", variant: "Slate" }));
-    expect(left.map((entry) => entry.variant)).toEqual(["Sand"]);
+    const lines = [line({ colour: "Sand" }), line({ colour: "Slate" })];
+    const left = removeLine(lines, lineKey({ productId: "demo-1", colour: "Slate" }));
+    expect(left.map((entry) => entry.colour)).toEqual(["Sand"]);
   });
 });
 

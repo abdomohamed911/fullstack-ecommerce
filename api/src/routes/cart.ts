@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "../middleware/auth";
 import { HttpError, asyncHandler } from "../middleware/errorHandler";
 import { Cart, type CartDocument } from "../models/Cart";
-import { Product } from "../models/Product";
+import { Product, type ProductDocument } from "../models/Product";
 
 const addSchema = z.object({
   productId: z.string().trim().min(1),
@@ -13,6 +13,22 @@ const addSchema = z.object({
 });
 
 const quantitySchema = z.object({ quantity: z.number().int().min(0).max(50) });
+
+/** The line price is the catalogue price plus the chosen size's delta. */
+function priceFor(product: ProductDocument, size?: string): number {
+  const delta = size ? (product.sizes ?? []).find((option) => option.name === size)?.priceDelta ?? 0 : 0;
+  return Math.round((product.price + delta) * 100) / 100;
+}
+
+/** A colour or size the product does not offer is refused, never quietly dropped. */
+function checkVariant(product: ProductDocument, colour?: string, size?: string): void {
+  if (colour && !(product.colours ?? []).some((option) => option.name === colour)) {
+    throw new HttpError(400, `${product.name} does not come in ${colour}`, "unknown_variant");
+  }
+  if (size && !(product.sizes ?? []).some((option) => option.name === size)) {
+    throw new HttpError(400, `${product.name} is not made in ${size}`, "unknown_variant");
+  }
+}
 
 /**
  * The cart lives on the server, keyed to the signed-in user, and every price
@@ -31,9 +47,9 @@ async function serialize(cart: CartDocument) {
         slug: product.slug,
         name: product.name,
         imageUrl: product.imageUrl,
-        unitPrice: product.price,
+        unitPrice: priceFor(product, item.size),
         quantity: item.quantity,
-        lineTotal: Math.round(product.price * item.quantity * 100) / 100,
+        lineTotal: Math.round(priceFor(product, item.size) * item.quantity * 100) / 100,
         stock: product.stock,
         currency: product.currency,
         colour: item.colour,
@@ -78,6 +94,7 @@ export function cartRouter(options: CartRouterOptions): Router {
       const body = addSchema.parse(req.body);
       const product = await Product.findById(body.productId);
       if (!product) throw new HttpError(404, "That piece is no longer in the catalogue", "unknown_product");
+      checkVariant(product, body.colour, body.size);
 
       const cart = await cartFor(req.user!.id);
       const line = cart.items.find(

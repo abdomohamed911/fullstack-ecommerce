@@ -8,6 +8,7 @@ import { authRouter } from "./routes/auth";
 import { cartRouter } from "./routes/cart";
 import { ordersRouter } from "./routes/orders";
 import { productsRouter } from "./routes/products";
+import { wishlistRouter } from "./routes/wishlist";
 
 export interface AppOptions {
   cache: Cache;
@@ -57,6 +58,7 @@ export function createApp(options: AppOptions): Express {
     }),
   );
   app.use("/api/cart", cartRouter({ jwtSecret: options.jwtSecret }));
+  app.use("/api/wishlist", wishlistRouter({ jwtSecret: options.jwtSecret }));
   app.use("/api/orders", ordersRouter({ cache: options.cache, jwtSecret: options.jwtSecret }));
 
   app.use(notFound);
