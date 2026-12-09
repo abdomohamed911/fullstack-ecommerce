@@ -48,13 +48,15 @@ export function convert(amountUsd: number, code: CurrencyCode): number {
 export function formatPrice(amountUsd: number, code: CurrencyCode, locale: LocaleCode): string {
   const value = convert(amountUsd, code);
   try {
-    return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    const formatted = new Intl.NumberFormat(INTL_LOCALE[locale], {
       style: "currency",
       currency: code,
       currencyDisplay: "narrowSymbol",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(value);
+    // Isolate the number and its symbol so right-to-left text does not reorder them.
+    return locale === "ar" ? `\u2066${formatted}\u2069` : formatted;
   } catch {
     return `${currencyOf(code).label[locale]} ${value.toFixed(2)}`;
   }

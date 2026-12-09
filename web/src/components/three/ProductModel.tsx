@@ -361,34 +361,47 @@ function Board({ colour }: { colour: string }) {
 }
 
 function Mug({ colour }: { colour: string }) {
+  // Enamel over steel: a narrower base, a wall thick enough to read as a rim,
+  // and a C-shaped handle whose two ends sit inside the wall. The inside is a
+  // shade deeper than the outside so the cavity reads from above.
   const body = useMemo<Array<[number, number]>>(
     () => [
       [0.0, 0.0],
-      [0.3, 0.0],
-      [0.335, 0.05],
-      [0.345, 0.6],
-      [0.32, 0.6],
-      [0.3, 0.08],
-      [0.0, 0.08],
+      [0.26, 0.0],
+      [0.3, 0.05],
+      [0.335, 0.56],
+      [0.335, 0.6],
+      [0.3, 0.6],
+      [0.3, 0.1],
+      [0.0, 0.1],
+    ],
+    [],
+  );
+  const inside = useMemo<Array<[number, number]>>(
+    () => [
+      [0.292, 0.588],
+      [0.292, 0.118],
+      [0.0, 0.118],
     ],
     [],
   );
   return (
-    <group rotation={[0.05, -0.45, 0]} position={[0, -0.3, 0]} scale={1.1}>
-      <Turned profile={body} colour={colour} metalness={0.18} roughness={0.3} />
-      {/* Handle sits in the same plane as the body, so it reads as a loop. */}
-      <mesh castShadow position={[0.31, 0.33, 0]} rotation={[0, 0, -0.35]}>
-        <torusGeometry args={[0.22, 0.038, 16, 32, Math.PI * 1.5]} />
-        <Surface color={colour} metalness={0.18} roughness={0.3} />
+    <group rotation={[0.2, -0.42, 0]} position={[0, -0.3, 0]} scale={1.1}>
+      <Turned profile={body} colour={colour} metalness={0.06} roughness={0.4} />
+      <Turned profile={inside} colour="#d6c7ab" metalness={0.02} roughness={0.55} />
+      {/* Rolled dark rim, sitting on the wall rather than cutting through it. */}
+      <mesh castShadow position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.318, 0.019, 16, 48]} />
+        <Surface color="#3b3d40" metalness={0.35} roughness={0.45} />
       </mesh>
-      <mesh position={[0, 0.605, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.3, 0.325, 48]} />
-        <Surface color={colour} metalness={0.2} roughness={0.35} />
+      {/* Handle: both ends buried in the wall, so there is no gap at the join. */}
+      <mesh castShadow position={[0.3, 0.33, 0]} rotation={[0, 0, Math.PI * 0.75]}>
+        <torusGeometry args={[0.2, 0.038, 18, 40, Math.PI * 1.5]} />
+        <Surface color={colour} metalness={0.06} roughness={0.4} />
       </mesh>
     </group>
   );
 }
-
 function Towels({ colour }: { colour: string }) {
   // A folded stack: each towel rolls over at the front, with a woven hem band
   // and a fringe, so the layers read as cloth rather than slabs.
@@ -421,22 +434,24 @@ function Towels({ colour }: { colour: string }) {
 }
 
 function Riser({ colour }: { colour: string }) {
-  const top = useMemo(() => roundedRect(1.5, 0.66, 0.06), []);
+  // A monitor riser: one top panel with two side panels joined underneath it,
+  // each set in slightly from the ends so the top reads as a lip.
+  const top = useMemo(() => roundedRect(1.56, 0.68, 0.06), []);
   const leg = useMemo(
     () =>
       outline([
-        [-0.09, 0],
-        [0.09, 0],
-        [0.13, -0.5],
-        [-0.13, -0.5],
+        [-0.1, 0],
+        [0.1, 0],
+        [0.14, -0.5],
+        [-0.14, -0.5],
       ]),
     [],
   );
   return (
-    <group rotation={[-0.24, -0.26, 0]} scale={1.05} position={[0, 0.06, 0]}>
+    <group rotation={[-0.1, -0.26, 0]} scale={1.05} position={[0, 0.06, 0]}>
       <Slab
         shape={top}
-        depth={0.06}
+        depth={0.09}
         bevel={0.01}
         colour={colour}
         metalness={0.02}
@@ -444,26 +459,25 @@ function Riser({ colour }: { colour: string }) {
         position={[0, 0.24, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
       />
-      {[-0.58, 0.58].map((x) => (
+      {[-0.62, 0.62].map((x) => (
         <Slab
           key={x}
           shape={leg}
-          depth={0.44}
+          depth={0.56}
           bevel={0.012}
           colour={colour}
           metalness={0.02}
           roughness={0.55}
-          position={[x, 0.24, 0]}
+          position={[x, 0.19, -0.28]}
         />
       ))}
-      <mesh position={[0, 0.3, -0.29]}>
-        <boxGeometry args={[1.4, 0.055, 0.045]} />
+      <mesh position={[0, 0.3, -0.3]}>
+        <boxGeometry args={[1.46, 0.055, 0.045]} />
         <Surface color={colour} metalness={0.02} roughness={0.55} />
       </mesh>
     </group>
   );
 }
-
 function Lamp({ colour }: { colour: string }) {
   const base = useMemo<Array<[number, number]>>(
     () => [
@@ -594,71 +608,87 @@ function Pencil({ colour }: { colour: string }) {
 }
 
 function Tote({ colour }: { colour: string }) {
+  // A flat canvas tote: a tapered body, a folded hem along the opening and two
+  // leather handles whose ends are stitched into that hem.
   const body = useMemo(
     () =>
       outline([
-        [-0.56, -0.5],
-        [0.56, -0.5],
-        [0.6, 0.44],
-        [-0.6, 0.44],
+        [-0.52, -0.44],
+        [0.52, -0.44],
+        [0.58, 0.4],
+        [-0.58, 0.4],
       ]),
     [],
   );
   return (
-    <group rotation={[0.06, -0.36, 0]} scale={1.0} position={[0, -0.05, 0]}>
-      <Slab shape={body} depth={0.42} bevel={0.03} colour={colour} roughness={0.88} />
+    <group rotation={[0.06, -0.36, 0]} scale={0.82} position={[0, -0.12, 0]}>
+      <Slab shape={body} depth={0.3} bevel={0.02} colour={colour} roughness={0.88} position={[0, 0, -0.15]} />
+      {/* Folded hem along the opening. */}
+      <mesh castShadow position={[0, 0.4, -0.15]}>
+        <boxGeometry args={[1.13, 0.07, 0.32]} />
+        <Surface color={colour} roughness={0.92} />
+      </mesh>
+      {/* Handles: two arcs, each end buried in the hem. */}
       {[-0.26, 0.26].map((x) => (
-        <mesh key={x} castShadow position={[x, 0.52, 0]}>
-          <torusGeometry args={[0.17, 0.028, 14, 28, Math.PI]} />
+        <mesh key={x} castShadow position={[x, 0.42, -0.15]}>
+          <torusGeometry args={[0.2, 0.032, 14, 32, Math.PI]} />
           <Surface color={LEATHER} roughness={0.55} />
         </mesh>
       ))}
-      {[-0.26, 0.26].map((x) => (
-        <mesh key={`strap-${x}`} position={[x, 0.42, 0]}>
-          <boxGeometry args={[0.05, 0.09, 0.06]} />
-          <Surface color={LEATHER} roughness={0.55} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.02, 0.215]}>
+      {/* Stitched leather patch on the front. */}
+      <mesh position={[0, 0.03, 0.152]}>
         <boxGeometry args={[0.3, 0.16, 0.012]} />
         <Surface color={LEATHER} roughness={0.5} />
       </mesh>
     </group>
   );
 }
-
 function Wallet({ colour }: { colour: string }) {
+  // A closed bifold: a back panel, a front panel set in from it, a card in the
+  // top slot and a soft fold down the left edge, so it reads as a wallet.
   return (
-    <group rotation={[-0.45, 0.28, 0.05]} scale={1.15}>
+    <group rotation={[0.14, 0.44, 0]} scale={1.0} position={[0, -0.02, 0]}>
       <Slab
-        shape={roundedRect(0.92, 0.62, 0.05)}
-        depth={0.07}
-        bevel={0.014}
+        shape={roundedRect(0.94, 0.64, 0.05)}
+        depth={0.06}
+        bevel={0.012}
         colour={colour}
         roughness={0.45}
+        position={[0, 0, -0.05]}
       />
+      <mesh position={[0.03, 0.31, 0.019]}>
+        <boxGeometry args={[0.56, 0.16, 0.008]} />
+        <Surface color="#e6dcc6" roughness={0.7} />
+      </mesh>
       <Slab
-        shape={roundedRect(0.86, 0.3, 0.04)}
-        depth={0.03}
-        bevel={0.008}
+        shape={roundedRect(0.86, 0.58, 0.045)}
+        depth={0.05}
+        bevel={0.01}
         colour={colour}
-        roughness={0.4}
-        position={[0, -0.13, 0.06]}
+        roughness={0.42}
+        position={[0.03, -0.01, 0.03]}
       />
-      {[0, 1].map((card) => (
-        <mesh key={card} position={[card * 0.02, 0.22 + card * 0.005, 0.05 + card * 0.012]}>
-          <boxGeometry args={[0.7, 0.16, 0.008]} />
-          <Surface color={card === 0 ? LINEN : "#c9ced2"} roughness={0.7} />
-        </mesh>
-      ))}
-      <mesh position={[0.3, -0.13, 0.075]}>
-        <boxGeometry args={[0.16, 0.12, 0.006]} />
-        <Surface color="#8d9297" metalness={0.6} roughness={0.4} />
+      {/* Fold: a soft roll down the left edge. */}
+      <mesh castShadow position={[-0.45, -0.01, 0.015]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.6, 20]} />
+        <Surface color={colour} roughness={0.42} />
+      </mesh>
+      {/* Stitched edge inset on the front panel. */}
+      <mesh position={[0.03, 0.245, 0.082]}>
+        <boxGeometry args={[0.78, 0.012, 0.004]} />
+        <Surface color="#8d7a63" roughness={0.8} />
+      </mesh>
+      <mesh position={[0.03, -0.27, 0.082]}>
+        <boxGeometry args={[0.78, 0.012, 0.004]} />
+        <Surface color="#8d7a63" roughness={0.8} />
+      </mesh>
+      <mesh position={[0.35, -0.13, 0.086]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.045, 0.045, 0.008, 20]} />
+        <Surface color="#8d9297" metalness={0.7} roughness={0.35} />
       </mesh>
     </group>
   );
 }
-
 function Duffel({ colour }: { colour: string }) {
   return (
     <group rotation={[0.08, -0.3, 0]} scale={1.0}>
@@ -756,55 +786,64 @@ function Blanket({ colour }: { colour: string }) {
 }
 
 function Rucksack({ colour }: { colour: string }) {
+  // A canvas pack: the body is centred on z by its own offset, so the front
+  // pocket, the compression strap and the shoulder straps all sit on real faces.
   const body = useMemo(() => roundedRect(0.82, 1.0, 0.2), []);
   return (
     <group rotation={[0.04, -0.3, 0]} scale={1.02} position={[0, -0.02, 0]}>
-      <Slab shape={body} depth={0.44} bevel={0.05} colour={colour} roughness={0.9} />
+      <Slab shape={body} depth={0.44} bevel={0.05} colour={colour} roughness={0.9} position={[0, 0, -0.22]} />
       <Slab
         shape={roundedRect(0.84, 0.42, 0.17)}
         depth={0.46}
         bevel={0.04}
         colour={colour}
         roughness={0.78}
-        position={[0, 0.32, 0]}
+        position={[0, 0.32, -0.23]}
       />
+      {/* Front pocket, sitting on the front face. */}
       <Slab
         shape={roundedRect(0.58, 0.4, 0.12)}
         depth={0.1}
         bevel={0.02}
         colour={colour}
         roughness={0.85}
-        position={[0, -0.24, 0.24]}
+        position={[0, -0.24, 0.2]}
       />
-      <mesh position={[0, -0.1, 0.27]}>
+      <mesh position={[0, -0.1, 0.31]}>
         <boxGeometry args={[0.12, 0.2, 0.02]} />
         <Surface color={LEATHER} roughness={0.6} />
       </mesh>
       {/* Compression strap across the front. */}
-      <mesh position={[0, 0.06, 0.245]}>
+      <mesh position={[0, 0.06, 0.315]}>
         <boxGeometry args={[0.74, 0.06, 0.02]} />
         <Surface color={LEATHER} roughness={0.6} />
       </mesh>
-      <mesh position={[0, 0.06, 0.26]}>
+      <mesh position={[0, 0.06, 0.33]}>
         <boxGeometry args={[0.1, 0.09, 0.02]} />
         <Surface color="#8d9297" metalness={0.7} roughness={0.35} />
       </mesh>
-      <mesh position={[0, -0.02, 0.29]}>
+      <mesh position={[0, -0.02, 0.33]}>
         <boxGeometry args={[0.1, 0.06, 0.02]} />
         <Surface color="#8d9297" metalness={0.7} roughness={0.35} />
       </mesh>
-      <mesh castShadow position={[0, 0.54, 0]}>
+      {/* Haul handle, rising off the top face. */}
+      <mesh castShadow position={[0, 0.5, -0.05]}>
         <torusGeometry args={[0.1, 0.022, 12, 24, Math.PI]} />
         <Surface color={LEATHER} roughness={0.6} />
       </mesh>
-      {[-0.24, 0.24].map((x) => (
+      {/* Shoulder straps, both ends stitched into the back panel. */}
+      {[-0.2, 0.2].map((x) => (
         <group key={x}>
-          <mesh castShadow position={[x, 0.18, -0.26]} rotation={[0.1, 0, x > 0 ? -0.08 : 0.08]}>
-            <boxGeometry args={[0.11, 0.5, 0.06]} />
+          <mesh castShadow position={[x, 0.14, -0.29]} rotation={[0.03, 0, x > 0 ? -0.04 : 0.04]}>
+            <boxGeometry args={[0.11, 0.46, 0.05]} />
             <Surface color={LEATHER} roughness={0.6} />
           </mesh>
-          <mesh castShadow position={[x * 1.15, -0.24, -0.22]} rotation={[0.35, 0, x > 0 ? -0.12 : 0.12]}>
-            <boxGeometry args={[0.1, 0.36, 0.05]} />
+          <mesh castShadow position={[x, 0.36, -0.24]}>
+            <boxGeometry args={[0.11, 0.12, 0.1]} />
+            <Surface color={LEATHER} roughness={0.6} />
+          </mesh>
+          <mesh castShadow position={[x, -0.24, -0.29]} rotation={[0.16, 0, x > 0 ? -0.05 : 0.05]}>
+            <boxGeometry args={[0.1, 0.26, 0.05]} />
             <Surface color={LEATHER} roughness={0.6} />
           </mesh>
         </group>
@@ -812,7 +851,6 @@ function Rucksack({ colour }: { colour: string }) {
     </group>
   );
 }
-
 function Stool({ colour }: { colour: string }) {
   const seat = useMemo(() => roundedRect(1.1, 0.62, 0.1), []);
   const legs: Array<[number, number, number]> = [

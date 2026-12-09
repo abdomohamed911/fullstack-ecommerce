@@ -38,6 +38,11 @@ export const AR: Record<string, string> = {
     "مصبوبة في قطعة واحدة، مشبعة بزيت بذر الكتان، وآمنة في الفرن حتى 260°م. إصلاح مجاني مدى الحياة.",
   "Cast iron, carbon steel, stoneware.": "حديد زهر، فولاذ كربوني، حجر فخاري.",
   "Cast iron, carbon steel": "حديد زهر، فولاذ كربوني",
+  "Cast iron, carbon steel, stoneware": "حديد زهر، فولاذ كربوني، حجر فخاري",
+  "Newest first": "الأحدث أولاً",
+  "Price, low to high": "السعر، من الأقل إلى الأعلى",
+  "Price, high to low": "السعر، من الأعلى إلى الأقل",
+  "Name, A to Z": "الاسم، من A إلى Z",
   "Cast iron, wool and canvas, while the batch lasts.": "حديد زهر وصوف وقماش مشمع، حتى تنفد الدفعة.",
   Catalogue: "الكتالوج",
   "Catalogue pages": "صفحات الكتالوج",
@@ -69,7 +74,6 @@ export const AR: Record<string, string> = {
   "Demo sign-in:": "دخول تجريبي:",
   Depth: "العمق",
   "Drag to turn it": "اسحب لتدويره",
-  Drawing: "الرسم",
   "Drawn from the bench notes": "مرسوم من ملاحظات الورشة",
   "Edit address": "تعديل العنوان",
   Email: "البريد الإلكتروني",
@@ -277,6 +281,8 @@ export const AR: Record<string, string> = {
   "{n} reviews": "{n} مراجعة",
   "{price} each": "{price} للقطعة",
   "© 2026 Ironmonger. Prices in {currency}.": "© 2026 آيرونمنغر. الأسعار بعملة {currency}.",
+  "Kitchen, desk and outdoors, made in small batches from cast iron, oak, canvas and wool. Every piece can be repaired, and repairs are free for as long as you own it.":
+    "مطبخ ومكتب وخارج، مصنوعة في دفعات صغيرة من حديد الزهر والبلوط والقماش المشمع والصوف. كل قطعة قابلة للإصلاح، والإصلاح مجاني ما دمت تملكها.",
   "The No. 4 is cast in one piece, machined flat and seasoned with flaxseed oil before it leaves the bench. It takes a sear at 250°C, goes straight into the oven, and gets better every time you wash it.":
     "المقلاة رقم ٤ مصبوبة في قطعة واحدة، مسوّاة بالآلة ومشبعة بزيت بذر الكتان قبل أن تترك الورشة. تتحمل تحميراً على 250°م، وتدخل الفرن مباشرة، وتتحسن كل مرة تغسلها فيها.",
   "Every piece is built around a repair: a handle that unscrews, a seam that can be restitched, a blade that can be ground back. Send anything back and it comes home fixed, free, for as long as you own it.":

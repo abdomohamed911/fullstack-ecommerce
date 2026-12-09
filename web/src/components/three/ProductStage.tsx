@@ -22,8 +22,6 @@ interface ProductStageProps {
   /** Drag to turn the object. Off for decorative stages. */
   interactive?: boolean;
   className?: string;
-  /** Extra turn in radians, used when checking a model from several sides. */
-  rotY?: number;
 }
 
 /**
@@ -32,9 +30,9 @@ interface ProductStageProps {
  * shell with light panels on four sides, so metal reflects light at every angle
  * instead of going black when it turns away from the key.
  */
-export function ProductStage({ art, colour, spin = 0, interactive = true, className, rotY = 0 }: ProductStageProps) {
+export function ProductStage({ art, colour, spin = 0, interactive = true, className }: ProductStageProps) {
   const model = (
-    <group position={[0, 0.05, 0]} rotation={[0, rotY, 0]}>
+    <group position={[0, 0.05, 0]}>
       {spin > 0 ? (
         <Spin speed={spin}>
           <ProductModel art={art} colour={colour} />

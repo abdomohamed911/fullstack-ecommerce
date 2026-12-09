@@ -9,9 +9,6 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { categoryName, colourName, itemText, sizeName, useDocTitle, useI18n } from "../i18n";
 
-/** Products whose modelled form is too crude to help: they open on the drawing instead. */
-const DRAWING_FIRST = new Set(["wool-camp-blanket"]);
-
 function deliveryWindow(postcode: string, locale: string): string {
   const start = new Date();
   start.setDate(start.getDate() + 2);
@@ -32,7 +29,6 @@ export function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [colourIndex, setColourIndex] = useState(0);
   const [sizeIndex, setSizeIndex] = useState(0);
-  const [view, setView] = useState<"3d" | "drawing">("3d");
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [postcode, setPostcode] = useState("");
@@ -53,7 +49,6 @@ export function ProductDetail() {
     setSizeIndex(0);
     setDelivery(null);
     setPostcode("");
-    setView(DRAWING_FIRST.has(slug) ? "drawing" : "3d");
     api
       .getProduct(slug)
       .then((result) => {
@@ -154,33 +149,15 @@ export function ProductDetail() {
       <div className="product-grid">
         <div className="product-media">
           <div className="stage">
-            {view === "3d" && product.art ? (
+            {product.art ? (
               <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive />
-            ) : product.art ? (
-              <ItemArt art={product.art} />
             ) : (
               <img src={product.imageUrl} alt={text.name} />
             )}
             {was ? <span className="stage-flag mono">-{Math.round(((was - product.price) / was) * 100)}%</span> : null}
           </div>
           <div className="view-switch">
-            <button
-              type="button"
-              className={view === "3d" ? "chip is-on" : "chip"}
-              onClick={() => setView("3d")}
-              aria-pressed={view === "3d"}
-            >
-              {t("3D view")}
-            </button>
-            <button
-              type="button"
-              className={view === "drawing" ? "chip is-on" : "chip"}
-              onClick={() => setView("drawing")}
-              aria-pressed={view === "drawing"}
-            >
-              {t("Drawing")}
-            </button>
-            <span className="stage-hint">{view === "3d" ? t("Drag to turn it") : t("Drawn from the bench notes")}</span>
+            <span className="stage-hint">{t("Drag to turn it")}</span>
           </div>
         </div>
 
