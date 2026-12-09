@@ -119,7 +119,7 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
               spin={0}
               interactive={false}
               bg="#0c0c0d"
-              distance={2.35}
+              distance={5.8}
             />
           ) : (
             <ItemArt art="duffel" />

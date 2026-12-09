@@ -9,7 +9,7 @@ interface Tile {
   copy: string;
   cta: string;
   to: string;
-  art: "skillet" | "rucksack";
+  art: "skillet" | "knife";
 }
 
 const TILES: Tile[] = [
