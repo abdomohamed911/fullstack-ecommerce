@@ -24,6 +24,7 @@ export function SiteHeader() {
   const [term, setTerm] = useState("");
   const [offer, setOffer] = useState(0);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [featured, setFeatured] = useState<Product[]>([]);
   const megaRef = useRef<HTMLDivElement | null>(null);
 
@@ -45,13 +46,29 @@ export function SiteHeader() {
       .catch(() => setFeatured([]));
   }, []);
 
+  // The menu panel closes on Escape, on any touch outside it (including on the
+  // page behind it), and locks the page from scrolling while it is open.
   useEffect(() => {
+    if (!megaOpen) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMegaOpen(false);
     }
+    function onDown(event: PointerEvent) {
+      const target = event.target as Element | null;
+      if (target?.closest(".head-menu")) return;
+      const host = megaRef.current;
+      if (host && !host.contains(event.target as Node)) setMegaOpen(false);
+    }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+    document.addEventListener("pointerdown", onDown);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      document.body.style.overflow = previous;
+    };
+  }, [megaOpen]);
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +78,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="shop-header">
+    <header className={["shop-header", megaOpen ? "is-menu-open" : "", searchOpen ? "is-search-open" : ""].filter(Boolean).join(" ")}>
       <div className="promo-bar">
         <p className="promo-offer" aria-live="polite">
           {offers[offer % offers.length]}
@@ -115,7 +132,17 @@ export function SiteHeader() {
           IRONMONGER
         </Link>
 
-        <form className="nav-search" role="search" onSubmit={submitSearch}>
+        <button
+          type="button"
+          className="head-search-toggle"
+          aria-label={t("Search")}
+          aria-expanded={searchOpen}
+          onClick={() => setSearchOpen((open) => !open)}
+        >
+          <SearchIcon />
+        </button>
+
+        <form className={searchOpen ? "nav-search is-open" : "nav-search"} role="search" onSubmit={submitSearch}>
           <label className="sr-only" htmlFor="site-search">
             {t("Search the shop")}
           </label>
@@ -129,10 +156,18 @@ export function SiteHeader() {
           <button type="submit" className="nav-search-go" aria-label={t("Search")}>
             <SearchIcon />
           </button>
+          <button
+            type="button"
+            className="nav-search-close"
+            aria-label={t("Close search")}
+            onClick={() => setSearchOpen(false)}
+          >
+            ×
+          </button>
         </form>
 
         <div className="masthead-actions">
-          <NavLink className="head-action" to="/wishlist">
+          <NavLink className="head-action head-action-saved" to="/wishlist">
             <HeartIcon filled={saved > 0} />
             <span className="head-action-label">{t("Saved")}</span>
             {saved > 0 ? <span className="head-badge">{saved}</span> : null}
@@ -144,7 +179,7 @@ export function SiteHeader() {
           </NavLink>
           {user ? (
             <div className="head-account">
-              <NavLink className="head-action" to="/orders">
+              <NavLink className="head-action head-action-account" to="/orders">
                 <UserIcon />
                 <span className="head-action-label">{user.name.split(" ")[0]}</span>
               </NavLink>
@@ -153,7 +188,7 @@ export function SiteHeader() {
               </button>
             </div>
           ) : (
-            <NavLink className="head-action" to="/login">
+            <NavLink className="head-action head-action-account" to="/login">
               <UserIcon />
               <span className="head-action-label">{t("Sign in")}</span>
             </NavLink>

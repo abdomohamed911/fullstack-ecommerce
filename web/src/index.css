@@ -4416,6 +4416,19 @@ html[dir="rtl"] .step-dot {
   min-width: 0;
 }
 
+.head-search-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .head-menu {
   grid-area: menu;
   display: none;
@@ -4492,19 +4505,35 @@ html[dir="rtl"] .step-dot {
   }
 }
 
-/* Tablet: nav becomes a menu button, the search takes its own row. */
+/* Tablet and phone: one row, roughly 60px tall. Menu and search on the left,
+   the wordmark centred, account and cart on the right. The search opens over
+   the row when tapped instead of holding a row of its own. */
 @media (max-width: 1080px) {
   .masthead {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "menu word actions"
-      "search search search";
-    gap: 14px 18px;
-    padding: 14px 20px 16px;
+    grid-template-columns: 44px 44px minmax(0, 1fr) auto;
+    grid-template-areas: "menu search word actions";
+    align-items: center;
+    gap: 2px;
+    height: 60px;
+    padding: 0 12px;
+  }
+
+  .head-menu,
+  .head-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
   }
 
   .head-menu {
-    display: inline-flex;
+    font-size: 1.05rem;
   }
 
   .head-nav {
@@ -4512,30 +4541,66 @@ html[dir="rtl"] .step-dot {
   }
 
   .nav-search {
+    display: none;
+  }
+
+  .nav-search.is-open {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: relative;
+    width: auto;
     justify-self: stretch;
+    z-index: 5;
+    align-items: center;
+    gap: 8px;
+    height: 60px;
+    padding: 0 8px 0 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .shop-header.is-search-open .masthead-actions,
+  .shop-header.is-search-open .head-menu,
+  .shop-header.is-search-open .head-search-toggle {
+    visibility: hidden;
+  }
+
+  .nav-search.is-open input {
+    flex: 1 1 auto;
     width: 100%;
   }
-}
 
-/* Phone: same shape, tighter spacing, action labels become icons. */
-@media (max-width: 640px) {
-  .promo-bar {
-    padding: 11px 16px;
-    font-size: 0.68rem;
+  .nav-search.is-open .nav-search-go {
+    position: static;
+    flex: none;
   }
 
-  .masthead {
-    padding: 12px 16px 14px;
-    gap: 12px;
+  .nav-search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
   }
 
   .masthead .wordmark {
-    font-size: 1rem;
-    letter-spacing: 0.2em;
+    justify-self: center;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
   }
 
   .masthead-actions {
-    gap: 14px;
+    gap: 0;
   }
 
   .head-action-label {
@@ -4550,34 +4615,48 @@ html[dir="rtl"] .step-dot {
     border: 0;
   }
 
-  .head-signout {
-    font-size: 0.7rem;
+  .head-action {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
   }
 }
 
 /* Very narrow: drop the saved-items icon so the wordmark never touches the
    remaining icons. */
-/* Very narrow: the wordmark gets its own row rather than squeezing between
-   the menu button and the icons. */
-@media (max-width: 430px) {
+/* Very narrow: the wordmark tightens so it still clears the icons. */
+@media (max-width: 480px) {
+  .masthead .wordmark {
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+
+  .head-action-saved {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
   .masthead {
-    grid-template-columns: auto auto;
-    grid-template-areas:
-      "menu actions"
-      "word word"
-      "search search";
-    justify-items: start;
-    gap: 10px 12px;
+    padding: 0 8px;
   }
 
   .masthead .wordmark {
-    justify-self: center;
-    font-size: 1.05rem;
-    letter-spacing: 0.22em;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    overflow: hidden;
+    white-space: nowrap;
   }
 
-  .masthead-actions {
-    justify-self: end;
+  .head-action-account {
+    display: none;
+  }
+}
+
+/* While the panel is open the header icons step aside so nothing floats over it. */
+@media (max-width: 1080px) {
+  .shop-header.is-menu-open .masthead-actions {
+    visibility: hidden;
   }
 }
 
@@ -4608,5 +4687,273 @@ html[dir="rtl"] .step-dot {
 
   .mega-promo {
     display: none;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------
+   Footer: quiet columns, a short About, a centred Back to top, accordion rows,
+   three cards, then the small print. One hairline between sections, no fills.
+--------------------------------------------------------------------------- */
+.site-footer {
+  margin-top: 64px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.foot-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.foot-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  padding: 48px 0 40px;
+}
+
+.foot-head {
+  margin: 0 0 16px;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.foot-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.foot-link {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.foot-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.foot-about {
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+  max-width: 720px;
+}
+
+.foot-about p {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.foot-top {
+  margin: 0;
+  padding: 8px 0 40px;
+  text-align: center;
+}
+
+.foot-top a {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.foot-top a::before {
+  content: "↑";
+  margin-inline-end: 8px;
+}
+
+.foot-accordions {
+  border-top: 1px solid var(--line);
+}
+
+.foot-acc {
+  border-bottom: 1px solid var(--line);
+}
+
+.foot-acc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.foot-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.foot-acc-mark {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.foot-acc-mark::before,
+.foot-acc-mark::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.foot-acc-mark::after {
+  transform: rotate(90deg);
+  transition: transform 160ms ease;
+}
+
+.foot-acc[open] .foot-acc-mark::after {
+  transform: rotate(0deg);
+}
+
+.foot-acc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 24px;
+}
+
+.foot-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 40px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.foot-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.foot-card:hover {
+  border-color: var(--line-strong);
+}
+
+.foot-legal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 0;
+}
+
+.foot-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.foot-legal .foot-link {
+  font-size: 0.76rem;
+}
+
+.foot-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.foot-selects {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.foot-selects select {
+  border: 0;
+  background: none;
+  padding: 6px 2px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.foot-copy {
+  margin: 0;
+  padding: 20px 0 40px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .foot-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    padding: 40px 0 32px;
+  }
+
+  .foot-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .foot-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .foot-inner {
+    padding: 0 16px;
+  }
+
+  .foot-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .foot-legal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 }
