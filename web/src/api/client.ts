@@ -1,0 +1,139 @@
+export interface Product {
+  _id: string;
+  slug: string;
+  name: string;
+  description: string;
+  price: number;
+  currency: string;
+  category: string;
+  brand: string;
+  stock: number;
+  rating: number;
+  imageUrl: string;
+  tags: string[];
+}
+
+export interface ProductList {
+  items: Product[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+}
+
+export interface ShippingAddress {
+  line1: string;
+  city: string;
+  country: string;
+  postalCode: string;
+}
+
+export interface Order {
+  id: string;
+  status: string;
+  total: number;
+  currency: string;
+  items: OrderItem[];
+  shippingAddress: ShippingAddress;
+  createdAt: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: "customer" | "admin";
+}
+
+const TOKEN_KEY = "storefront.token";
+
+export function getToken(): string | null {
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null): void {
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Content-Type", "application/json");
+  const token = getToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  const response = await fetch(`/api${path}`, { ...init, headers });
+  if (response.status === 204) return undefined as T;
+
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      (body as { error?: string }).error ?? "request_failed",
+      (body as { message?: string }).message ?? `Request failed with ${response.status}`,
+    );
+  }
+  return body as T;
+}
+
+export interface ListParams {
+  q?: string;
+  category?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+function toQuery(params: ListParams): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+export const api = {
+  listProducts: (params: ListParams) => request<ProductList>(`/products${toQuery(params)}`),
+  getProduct: (slug: string) => request<{ product: Product }>(`/products/${slug}`),
+  listCategories: () => request<{ categories: string[] }>("/products/categories"),
+  login: (email: string, password: string) =>
+    request<{ token: string; user: AuthUser }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  register: (email: string, password: string, name: string) =>
+    request<{ token: string; user: AuthUser }>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password, name }),
+    }),
+  me: () => request<{ user: AuthUser }>("/auth/me"),
+  createOrder: (items: { productId: string; quantity: number }[], shippingAddress: ShippingAddress) =>
+    request<{ order: Order }>("/orders", {
+      method: "POST",
+      body: JSON.stringify({ items, shippingAddress }),
+    }),
+  myOrders: () => request<{ orders: Order[] }>("/orders/mine"),
+};
+
+export function formatMoney(amount: number, currency = "USD"): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
+}
