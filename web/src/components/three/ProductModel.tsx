@@ -391,7 +391,7 @@ function Mug({ colour }: { colour: string }) {
       <Turned profile={inside} colour="#d6c7ab" metalness={0.02} roughness={0.55} />
       {/* Rolled dark rim, sitting on the wall rather than cutting through it. */}
       <mesh castShadow position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.318, 0.019, 16, 48]} />
+        <torusGeometry args={[0.318, 0.019, 32, 96]} />
         <Surface color="#3b3d40" metalness={0.35} roughness={0.45} />
       </mesh>
       {/* Handle: both ends buried in the wall, so there is no gap at the join. */}
