@@ -123,6 +123,27 @@ function toQuery(params: ListParams): string {
   return query ? `?${query}` : "";
 }
 
+export interface CartLineDto {
+  productId: string;
+  slug: string;
+  name: string;
+  imageUrl: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+  stock: number;
+  currency: string;
+  colour?: string;
+  size?: string;
+}
+
+export interface CartDto {
+  items: CartLineDto[];
+  count: number;
+  total: number;
+  currency: string;
+}
+
 export interface StoreApi {
   listProducts(params: ListParams): Promise<ProductList>;
   getProduct(slug: string): Promise<{ product: Product }>;
@@ -135,6 +156,11 @@ export interface StoreApi {
     shippingAddress: ShippingAddress,
   ): Promise<{ order: Order }>;
   myOrders(): Promise<{ orders: Order[] }>;
+  getCart(): Promise<CartDto>;
+  addToCart(productId: string, quantity: number, variant?: string): Promise<CartDto>;
+  setCartQuantity(productId: string, quantity: number): Promise<CartDto>;
+  removeFromCart(productId: string): Promise<CartDto>;
+  clearCart(): Promise<CartDto>;
 }
 
 const realApi: StoreApi = {
@@ -158,6 +184,22 @@ const realApi: StoreApi = {
       body: JSON.stringify({ items, shippingAddress }),
     }),
   myOrders: () => request<{ orders: Order[] }>("/orders/mine"),
+  getCart: () => request<CartDto>("/cart"),
+  addToCart: (productId: string, quantity: number, variant?: string) => {
+    const [colour, size] = (variant ?? "").split(" / ").map((part) => part.trim());
+    return request<CartDto>("/cart/items", {
+      method: "POST",
+      body: JSON.stringify({ productId, quantity, colour: colour || undefined, size: size || undefined }),
+    });
+  },
+  setCartQuantity: (productId: string, quantity: number) =>
+    request<CartDto>(`/cart/items/${productId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ quantity }),
+    }),
+  removeFromCart: (productId: string) =>
+    request<CartDto>(`/cart/items/${productId}`, { method: "DELETE" }),
+  clearCart: () => request<CartDto>("/cart", { method: "DELETE" }),
 };
 
 /**

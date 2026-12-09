@@ -12,8 +12,9 @@ real API is the Express app in `api/`.
 ## What is in here
 
 - **`web/`**: React 18 + TypeScript single-page app built with Vite: catalogue with search,
-  category filter, sorting and pagination; product detail; cart persisted in `localStorage`;
-  checkout; order history; register/sign-in.
+  category filter, sorting and pagination; product detail; server-side cart that works signed
+  out (browser only) and follows the account once signed in; checkout; order history;
+  register/sign-in. Every one of those reads from the API; nothing is hard-coded in the page.
 - **`api/`**: Express REST API in TypeScript: JWT auth with bcrypt password hashing,
   role-based middleware, product catalogue with a Redis read-through cache, order placement
   with atomic stock decrements, Zod request validation, centralised error handling.
@@ -89,6 +90,11 @@ All routes are under `/api`. Authenticated routes take `Authorization: Bearer <t
 | POST | `/products` | admin | Create a product |
 | PATCH | `/products/:slug` | admin | Update a product |
 | DELETE | `/products/:slug` | admin | Delete a product |
+| GET | `/cart` | user | The caller's server-side cart, priced from the catalogue |
+| POST | `/cart/items` | user | Add `{ productId, quantity, colour?, size? }`; merges onto the same line |
+| PATCH | `/cart/items/:productId` | user | Set the quantity; `0` removes the line |
+| DELETE | `/cart/items/:productId` | user | Remove the line |
+| DELETE | `/cart` | user | Empty the cart |
 | POST | `/orders` | user | Place an order from `{ items: [{ productId, quantity }], shippingAddress }` |
 | GET | `/orders/mine` | user | The caller's orders |
 | GET | `/orders/:id` | owner/admin | One order |
@@ -134,6 +140,7 @@ cd api && npm test
 | `tests/auth.test.ts` | registration, duplicate email, short password, login, wrong password, `/me` with and without a token |
 | `tests/products.test.ts` | listing, pagination, cache miss then hit, category and price filters, sorting by price and name, rejected sort values, text search, 404s, admin-only writes, cache invalidation on write |
 | `tests/orders.test.ts` | server-side pricing, stock decrement, refusing to oversell, unknown product, validation, per-user order isolation, admin status changes |
+| `tests/cart.test.ts` | auth required on every cart route, empty start, prices taken from the catalogue rather than the request, repeat add merging onto one line, refusing more than stock, quantity patch and removal, one user never seeing another's cart, emptying the cart |
 | `tests/cache.test.ts` | the in-memory cache: TTL expiry, prefix deletion |
 
 The frontend suite is 25 tests. The frontend is type-checked and built (`npm run build` runs `tsc --noEmit` then `vite build`), and
@@ -164,6 +171,13 @@ same request again -> x-cache=hit
 GET /api/products?q=knife -> 200 matches=18
 GET /api/products/categories -> 200 Audio, Bags, Desk, Kitchen, Lighting, Outdoors, Stationery, Textiles, Tools
 POST /api/auth/register -> 201 user=smoke-1796833565604@example.com
+GET /api/cart -> 200 items=0
+POST /api/cart/items -> 201 count=2 total=178
+POST /api/cart/items (same product again) -> 201 count=3 total=267
+POST /api/cart/items above stock -> 409 error=insufficient_stock
+PATCH /api/cart/items/:id -> 200 count=5 total=526
+DELETE /api/cart/items/:id -> 200 count=3 total=267
+GET /api/cart without a token -> 401
 POST /api/orders -> 201 total=27.98 status=pending
 stock for that product after ordering 2: 38
 GET /api/orders/mine -> 200 orders=1
@@ -249,4 +263,6 @@ cd web && npm run build:demo
   httpOnly cookie with CSRF protection is the safer choice for a real store.
 - The cache is read-through with coarse invalidation; at higher write volume per-document
   invalidation or shorter per-key TTLs would waste fewer reads.
+- The cart is stored per account on the server; a signed-out visitor's cart lives in
+  `localStorage` and is pushed to the server when they sign in.
 - One service each, and no rate limiting in front of the API.
