@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type Order, type ShippingAddress } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { variantLabel } from "../lib/cart";
 import { itemName, useDocTitle, useI18n } from "../i18n";
 
-/** Test values only: no payment is taken and nothing ships, so nothing real should be typed here. */
+/** Fictional values: no payment is taken and nothing ships. The card never leaves this browser. */
 const demoAddress: ShippingAddress = {
   line1: "1 Example Street",
   city: "Testville",
@@ -45,6 +46,7 @@ function formatExpiry(value: string): string {
 
 export function Checkout() {
   const { lines, total, clear, keyFor } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { t, locale, money } = useI18n();
   const [step, setStep] = useState<Step>("address");
@@ -139,6 +141,12 @@ export function Checkout() {
   }
 
   async function placeOrder() {
+    // The address and payment steps are open to anyone; the account is only
+    // needed to place the order, so a visitor signs in with the cart in hand.
+    if (!user) {
+      navigate("/login", { state: { from: "/checkout" } });
+      return;
+    }
     setPlacing(true);
     setError(null);
     try {
@@ -164,9 +172,7 @@ export function Checkout() {
     <section className="page">
       <h1>{t("Checkout")}</h1>
       <p className="form-note" role="note">
-        {t(
-          "No payment is taken and nothing ships. The card and address below are test values, so please do not enter real ones.",
-        )}
+        {t("This shop does not take payment and nothing ships.")}
       </p>
 
       <ol className="steps">
@@ -340,7 +346,11 @@ export function Checkout() {
           <div className="buy">
             {step === "review" ? (
               <button type="button" className="btn btn-primary" disabled={placing} onClick={placeOrder}>
-                {placing ? t("Placing order…") : t("Place order · {total}", { total: money(total) })}
+                {placing
+                  ? t("Placing order…")
+                  : user
+                    ? t("Place order · {total}", { total: money(total) })
+                    : t("Sign in to place the order · {total}", { total: money(total) })}
               </button>
             ) : (
               <button type="button" className="btn btn-primary" onClick={goNext}>

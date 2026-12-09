@@ -19,9 +19,12 @@ real API is the Express app in `api/`.
 - **`api/`**: Express REST API in TypeScript: JWT auth with bcrypt password hashing,
   role-based middleware, product catalogue with a Redis read-through cache, order placement
   with atomic stock decrements, Zod request validation, centralised error handling.
-- **`api/src/scripts/seed.ts`**: deterministic seed: 500 products across 9 categories, built
-  from a hand-written base catalogue and each item's size and finish options, so the same seed
-  always writes the same rows. Upserted by slug.
+- **`api/src/scripts/seedDesigned.ts`**: the seed the shop ships. Writes the 18 designed pieces
+  from `api/src/data/designed.json`, each with its colours, sizes, art key and reviews, upserted
+  by slug so a repeat run changes nothing.
+- **`api/src/scripts/seed.ts`**: a deterministic 500-row generated catalogue across 9 categories,
+  kept as a dev fixture for load and filter testing. It is not what the shop ships, and nothing a
+  visitor can reach seeds it.
 - **`docker-compose.yml`**: Mongo, Redis, the API and nginx serving the built SPA, with
   health checks and a one-shot catalogue seed on first start.
 - **`loadtest/k6.js`**: smoke and ramping-load scenarios with thresholds.
@@ -63,7 +66,8 @@ so the catalogue survives restarts; `docker compose down -v` resets it.
 cd api
 npm install
 cp ../.env.example .env      # or export MONGO_URI / REDIS_URL / JWT_SECRET yourself
-npm run seed                 # 500 products
+npm run seed                 # the 18 designed pieces the shop shows
+npm run seed:fixture         # optional: the 500-row generated dev fixture
 npm run dev                  # http://localhost:4000
 
 # Web (second terminal)
@@ -166,8 +170,9 @@ There are no component or browser tests yet.
 
 ## Real end-to-end run
 
-Seeded with 500 products, API started on a real HTTP port, then driven over HTTP (output copied
-from the run):
+Run against the 500-row dev fixture (`npm run seed:fixture`) so pagination, search and the cache
+have something to work on. The API was started on a real HTTP port and driven over HTTP (output
+copied from the run):
 
 ```
 seeded products: 500
@@ -222,7 +227,9 @@ fullstack-ecommerce/
       middleware/            auth (JWT, roles) and error handling
       models/                Product, User, Order schemas and indexes
       routes/                auth, products, orders
-      scripts/seed.ts        deterministic 500-product seed
+      scripts/seedDesigned.ts  the 18 designed products the shop ships
+      scripts/seed.ts        the 500-row generated dev fixture
+      data/designed.json     the designed catalogue, exported from the storefront data
     tests/                   41 tests against an in-memory MongoDB
   web/
     src/api/client.ts        typed fetch client, token handling
@@ -261,6 +268,16 @@ larger and lives in `api/src/scripts/seed.ts`.
 cd web && npm run build:demo
 ```
 
+## Which catalogue the shop shows
+
+`npm run seed` writes the 18 designed pieces, the same ones the static demo draws, with their
+colours, sizes and art keys. That is what the deployed storefront lists, so every card shows the
+same baked render as the demo and every product page offers the same colour and size pickers.
+
+`npm run seed:fixture` writes a separate 500-row generated catalogue for load and filter testing.
+It is a dev fixture: it is only ever written by that command, and no route, script or request a
+visitor can reach calls it.
+
 ## Known limits
 
 - No payments. Checkout takes address and card details as a form, creates an order in `pending`,
@@ -274,7 +291,6 @@ cd web && npm run build:demo
   invalidation or shorter per-key TTLs would waste fewer reads.
 - The cart and the saved items are stored per account on the server; a signed-out visitor's
   copies live in `localStorage` and are pushed to the server when they sign in.
-- The seeded catalogue sells each size and finish as its own product, so those products have no
-  colour or size options to pick. The variant path is covered by tests and by any product that
-  declares options.
+- The 500-row dev fixture sells each size and finish as its own product, so those rows have no
+  colour or size options. The shop's own 18 pieces do declare them.
 - One service each, and no rate limiting in front of the API.

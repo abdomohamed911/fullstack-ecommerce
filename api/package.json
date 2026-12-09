@@ -8,10 +8,12 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "seed": "tsx src/scripts/seed.ts",
-    "seed:compiled": "node dist/scripts/seed.js",
+    "seed": "tsx src/scripts/seedDesigned.ts",
+    "seed:compiled": "node dist/scripts/seedDesigned.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "seed:fixture": "tsx src/scripts/seed.ts",
+    "seed:fixture:compiled": "node dist/scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
