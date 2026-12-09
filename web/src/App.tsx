@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { IS_DEMO } from "./api/client";
 import { NavBar } from "./components/NavBar";
+import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./context/AuthContext";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
@@ -12,7 +14,7 @@ import { ProductDetail } from "./pages/ProductDetail";
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="muted">Loading…</p>;
+  if (loading) return <p className="notice">Checking your session…</p>;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   return <>{children}</>;
 }
@@ -20,14 +22,17 @@ function RequireAuth({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <div className="app">
-      <NavBar />
-      {import.meta.env.VITE_DEMO === "1" ? (
-        <p className="demo-banner">
-          Demo build: the catalogue, sign-in and orders run in the browser on generated data, with no
-          API behind them. The real Express API is in <code>api/</code> in this repository.
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      {IS_DEMO ? (
+        <p className="demo-strip">
+          Static demo: the catalogue, sign-in and orders run in this browser against sample data, with
+          no server behind them. The Express, MongoDB and Redis API is in the repository.
         </p>
       ) : null}
-      <main>
+      <NavBar />
+      <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
@@ -49,9 +54,20 @@ export default function App() {
               </RequireAuth>
             }
           />
-          <Route path="*" element={<p className="empty">Page not found.</p>} />
+          <Route
+            path="*"
+            element={
+              <section className="page-narrow">
+                <h1>Page not found</h1>
+                <p className="notice">
+                  That address does not exist. <a href="./">Back to the catalogue</a>.
+                </p>
+              </section>
+            }
+          />
         </Routes>
       </main>
+      <SiteFooter />
     </div>
   );
 }

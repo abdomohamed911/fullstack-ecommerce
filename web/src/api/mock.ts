@@ -4,147 +4,172 @@
  * enforces: prices come from the catalogue, stock cannot go below zero, and a
  * missing token means 401. Data lives in memory and resets on reload.
  */
+import { CATALOGUE } from "../data/catalogue";
 import { ApiError } from "./client";
-import type { AuthUser, ListParams, Order, Product, ProductList, ShippingAddress } from "./client";
-
-const CATEGORIES: { category: string; brand: string; nouns: string[]; base: number }[] = [
-  { category: "Electronics", brand: "Volt", base: 89, nouns: ["Wireless Earbuds", "Mechanical Keyboard", "Portable SSD", "USB-C Hub", "Smart Watch"] },
-  { category: "Home & Kitchen", brand: "Hearth", base: 34, nouns: ["Cast Iron Skillet", "Pour-Over Kettle", "Chef Knife", "Vacuum Flask", "Stand Mixer"] },
-  { category: "Fitness", brand: "Tempo", base: 42, nouns: ["Yoga Mat", "Resistance Band Set", "Foam Roller", "Kettlebell", "Gym Bag"] },
-  { category: "Books", brand: "Ledger Books", base: 18, nouns: ["Systems Design Handbook", "Testing Playbook", "Security Basics", "Writing at Work", "Statistics Refresher"] },
-  { category: "Fashion", brand: "Ashby", base: 55, nouns: ["Oxford Shirt", "Wool Overcoat", "Canvas Sneakers", "Leather Belt", "Weekender Bag"] },
-  { category: "Office", brand: "Gridworks", base: 48, nouns: ["Desk Lamp", "Monitor Arm", "Laptop Stand", "Notebook Set", "Desk Mat"] },
-];
-
-const ADJECTIVES = ["Compact", "Pro", "Lite", "Studio", "Rugged", "Everyday", "Signature", "Classic"];
+import type {
+  AuthUser,
+  ListParams,
+  Order,
+  Product,
+  ProductList,
+  ShippingAddress,
+  StoreApi,
+} from "./client";
 
 function buildCatalogue(): Product[] {
-  const products: Product[] = [];
-  let index = 0;
-  for (const spec of CATEGORIES) {
-    for (const noun of spec.nouns) {
-      for (const adjective of ADJECTIVES.slice(0, 2)) {
-        const variant = 100 + ((index * 37) % 900);
-        const name = `${adjective} ${noun} ${variant}`;
-        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        const price = Math.max(4.99, Math.round(spec.base * (0.6 + ((index % 9) / 10)) * 100) / 100);
-        products.push({
-          _id: `demo-${index}`,
-          slug,
-          name,
-          description: `${name} is demo catalogue data generated in the browser for this static build. The real API seeds 500 products into MongoDB and serves them with a Redis cache.`,
-          price,
-          currency: "USD",
-          category: spec.category,
-          brand: spec.brand,
-          stock: index % 11 === 0 ? 0 : 3 + (index % 40),
-          rating: Math.round((3.4 + ((index % 16) / 10)) * 10) / 10,
-          imageUrl: `https://picsum.photos/seed/${slug}/600/400`,
-          tags: [spec.category.toLowerCase().replace(/[^a-z]+/g, "-"), spec.brand.toLowerCase(), adjective.toLowerCase()],
-        });
-        index += 1;
-      }
-    }
+  return CATALOGUE.map((item, index) => ({
+    _id: `demo-${index}`,
+    slug: item.slug,
+    name: item.name,
+    description: item.description,
+    price: item.price,
+    currency: "USD",
+    category: item.category,
+    brand: "Halden",
+    stock: item.stock,
+    rating: 0,
+    imageUrl: "",
+    art: item.art,
+    tags: item.tags,
+  }));
+}
+
+function sortItems(items: Product[], sort: string | undefined): Product[] {
+  if (sort === "price_asc") return items.sort((a, b) => a.price - b.price);
+  if (sort === "price_desc") return items.sort((a, b) => b.price - a.price);
+  if (sort === "name") return items.sort((a, b) => a.name.localeCompare(b.name));
+  return items;
+}
+
+function matchesQuery(product: Product, needle: string): boolean {
+  return (
+    product.name.toLowerCase().includes(needle) ||
+    product.description.toLowerCase().includes(needle) ||
+    product.tags.some((tag) => tag.toLowerCase().includes(needle))
+  );
+}
+
+/** Each call returns an independent shop: its own catalogue copy, orders and user. */
+export function createMockApi(): StoreApi {
+  const catalogue = buildCatalogue();
+  const orders: Order[] = [];
+  let currentUser: AuthUser | null = null;
+
+  function requireUser(): AuthUser {
+    if (!currentUser) throw new ApiError(401, "unauthorized", "Sign in to continue.");
+    return currentUser;
   }
-  return products;
-}
 
-const catalogue = buildCatalogue();
-let currentUser: AuthUser | null = null;
-const orders: Order[] = [];
+  return {
+    async listProducts(params: ListParams): Promise<ProductList> {
+      const limit = params.limit ?? 12;
+      const page = params.page ?? 1;
+      let items = [...catalogue];
 
-function tokenUser(): AuthUser {
-  if (!currentUser) throw new ApiError(401, "unauthorized", "Missing bearer token");
-  return currentUser;
-}
-
-export const mockApi = {
-  async listProducts(params: ListParams): Promise<ProductList> {
-    const limit = params.limit ?? 12;
-    const page = params.page ?? 1;
-    let items = [...catalogue];
-    if (params.q) {
-      const needle = params.q.toLowerCase();
-      items = items.filter(
-        (product) =>
-          product.name.toLowerCase().includes(needle) ||
-          product.description.toLowerCase().includes(needle) ||
-          product.brand.toLowerCase().includes(needle),
-      );
-    }
-    if (params.category) items = items.filter((product) => product.category === params.category);
-    if (params.sort === "price_asc") items.sort((a, b) => a.price - b.price);
-    else if (params.sort === "price_desc") items.sort((a, b) => b.price - a.price);
-    else if (params.sort === "rating") items.sort((a, b) => b.rating - a.rating);
-    const total = items.length;
-    return {
-      items: items.slice((page - 1) * limit, page * limit),
-      page,
-      limit,
-      total,
-      pages: Math.max(1, Math.ceil(total / limit)),
-    };
-  },
-
-  async getProduct(slug: string): Promise<{ product: Product }> {
-    const product = catalogue.find((item) => item.slug === slug);
-    if (!product) throw new ApiError(404, "product_not_found", "Product not found");
-    return { product };
-  },
-
-  async listCategories(): Promise<{ categories: string[] }> {
-    return { categories: [...new Set(catalogue.map((product) => product.category))].sort() };
-  },
-
-  async login(email: string, password: string): Promise<{ token: string; user: AuthUser }> {
-    if (password.length < 1) throw new ApiError(401, "invalid_credentials", "Email or password is incorrect");
-    currentUser = { id: "demo-user", email, name: email.split("@")[0] ?? "Demo shopper", role: "customer" };
-    return { token: "demo-token", user: currentUser };
-  },
-
-  async register(email: string, password: string, name: string): Promise<{ token: string; user: AuthUser }> {
-    if (password.length < 8) throw new ApiError(400, "validation_failed", "password must be at least 8 characters");
-    currentUser = { id: "demo-user", email, name, role: "customer" };
-    return { token: "demo-token", user: currentUser };
-  },
-
-  async me(): Promise<{ user: AuthUser }> {
-    return { user: tokenUser() };
-  },
-
-  async createOrder(
-    items: { productId: string; quantity: number }[],
-    shippingAddress: ShippingAddress,
-  ): Promise<{ order: Order }> {
-    const user = tokenUser();
-    let total = 0;
-    const lines = items.map((line) => {
-      const product = catalogue.find((item) => item._id === line.productId);
-      if (!product) throw new ApiError(400, "unknown_product", "One or more products do not exist");
-      if (product.stock < line.quantity) {
-        throw new ApiError(409, "insufficient_stock", `Only ${product.stock} left of ${product.name}`);
+      if (params.q) {
+        const needle = params.q.toLowerCase();
+        items = items.filter((product) => matchesQuery(product, needle));
       }
-      total += product.price * line.quantity;
-      product.stock -= line.quantity;
-      return { productId: product._id, name: product.name, unitPrice: product.price, quantity: line.quantity };
-    });
+      if (params.category) {
+        items = items.filter((product) => product.category === params.category);
+      }
 
-    const order: Order = {
-      id: `demo-order-${orders.length + 1}`,
-      status: "pending",
-      total: Math.round(total * 100) / 100,
-      currency: "USD",
-      items: lines,
-      shippingAddress,
-      createdAt: new Date().toISOString(),
-    };
-    orders.unshift(order);
-    void user;
-    return { order };
-  },
+      items = sortItems(items, params.sort);
+      const total = items.length;
 
-  async myOrders(): Promise<{ orders: Order[] }> {
-    tokenUser();
-    return { orders };
-  },
-};
+      return {
+        items: items.slice((page - 1) * limit, page * limit).map((product) => ({ ...product })),
+        page,
+        limit,
+        total,
+        pages: Math.max(1, Math.ceil(total / limit)),
+      };
+    },
+
+    async getProduct(slug: string): Promise<{ product: Product }> {
+      const product = catalogue.find((item) => item.slug === slug);
+      if (!product) throw new ApiError(404, "product_not_found", "That item is not in the catalogue.");
+      return { product: { ...product } };
+    },
+
+    async listCategories(): Promise<{ categories: string[] }> {
+      return { categories: [...new Set(catalogue.map((product) => product.category))].sort() };
+    },
+
+    async login(email: string, password: string): Promise<{ token: string; user: AuthUser }> {
+      if (!email.includes("@") || password.length < 1) {
+        throw new ApiError(401, "invalid_credentials", "That email and password do not match.");
+      }
+      currentUser = {
+        id: "demo-user",
+        email,
+        name: email.split("@")[0] ?? "Shopper",
+        role: "customer",
+      };
+      return { token: "demo-token", user: currentUser };
+    },
+
+    async register(
+      email: string,
+      password: string,
+      name: string,
+    ): Promise<{ token: string; user: AuthUser }> {
+      if (!email.includes("@")) {
+        throw new ApiError(400, "validation_failed", "Enter a valid email address.");
+      }
+      if (password.length < 8) {
+        throw new ApiError(400, "validation_failed", "Passwords need at least 8 characters.");
+      }
+      currentUser = { id: "demo-user", email, name: name || "Shopper", role: "customer" };
+      return { token: "demo-token", user: currentUser };
+    },
+
+    async me(): Promise<{ user: AuthUser }> {
+      return { user: requireUser() };
+    },
+
+    async createOrder(
+      items: { productId: string; quantity: number }[],
+      shippingAddress: ShippingAddress,
+    ): Promise<{ order: Order }> {
+      requireUser();
+      if (items.length === 0) throw new ApiError(400, "empty_order", "There is nothing to order.");
+
+      let total = 0;
+      const lines = items.map((line) => {
+        const product = catalogue.find((item) => item._id === line.productId);
+        if (!product) {
+          throw new ApiError(400, "unknown_product", "One or more items are no longer listed.");
+        }
+        if (product.stock < line.quantity) {
+          throw new ApiError(409, "insufficient_stock", `Only ${product.stock} left of ${product.name}.`);
+        }
+        total += product.price * line.quantity;
+        product.stock -= line.quantity;
+        return {
+          productId: product._id,
+          name: product.name,
+          unitPrice: product.price,
+          quantity: line.quantity,
+        };
+      });
+
+      const order: Order = {
+        id: `HB-${1000 + orders.length + 1}`,
+        status: "pending",
+        total: Math.round(total * 100) / 100,
+        currency: "USD",
+        items: lines,
+        shippingAddress,
+        createdAt: new Date().toISOString(),
+      };
+      orders.unshift(order);
+      return { order };
+    },
+
+    async myOrders(): Promise<{ orders: Order[] }> {
+      requireUser();
+      return { orders };
+    },
+  };
+}

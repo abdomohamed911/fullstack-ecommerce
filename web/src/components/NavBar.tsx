@@ -7,22 +7,24 @@ export function NavBar() {
   const { count } = useCart();
 
   return (
-    <header className="nav">
-      <Link className="brand" to="/">
-        Storefront
+    <header className="site-header">
+      <Link className="wordmark" to="/">
+        Halden
       </Link>
-      <nav className="nav-links">
+      <nav className="site-nav" aria-label="Main">
         <NavLink to="/" end>
           Catalogue
         </NavLink>
-        <NavLink to="/cart">Cart{count > 0 ? ` (${count})` : ""}</NavLink>
+        <NavLink to="/cart">
+          Cart{count > 0 ? <span className="nav-count">{count}</span> : null}
+        </NavLink>
         {user ? <NavLink to="/orders">Orders</NavLink> : null}
       </nav>
-      <div className="nav-account">
+      <div className="site-account">
         {user ? (
           <>
-            <span className="muted">{user.name}</span>
-            <button type="button" className="link" onClick={logout}>
+            <span className="account-name">{user.name}</span>
+            <button type="button" className="btn btn-quiet" onClick={logout}>
               Sign out
             </button>
           </>

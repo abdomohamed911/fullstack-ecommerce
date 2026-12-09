@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, formatMoney, type Order } from "../api/client";
 
 export function Orders() {
@@ -9,33 +10,57 @@ export function Orders() {
     api
       .myOrders()
       .then((result) => setOrders(result.orders))
-      .catch((cause: Error) => setError(cause.message));
+      .catch((cause: Error) => setError(cause.message || "Your orders could not be loaded."));
   }, []);
 
-  if (error) return <p className="error">{error}</p>;
-  if (!orders) return <p className="muted">Loading orders…</p>;
-  if (orders.length === 0) return <p className="empty">No orders yet.</p>;
+  if (error) {
+    return (
+      <section className="page-narrow">
+        <h1>Orders</h1>
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      </section>
+    );
+  }
+
+  if (!orders) return <p className="notice">Loading orders…</p>;
+
+  if (orders.length === 0) {
+    return (
+      <section className="page-narrow">
+        <h1>Orders</h1>
+        <p className="notice">No orders yet.</p>
+        <Link to="/">Browse the catalogue</Link>
+      </section>
+    );
+  }
 
   return (
-    <section>
-      <h1>My orders</h1>
+    <section className="page">
+      <h1>Orders</h1>
       <ul className="orders">
         {orders.map((order) => (
-          <li key={order.id} className="order">
-            <div>
-              <code>{order.id}</code>
-              <p className="muted">
-                {new Date(order.createdAt).toLocaleString()} · {order.status}
-              </p>
-              <ul>
-                {order.items.map((item) => (
-                  <li key={item.productId}>
-                    {item.quantity} × {item.name} at {formatMoney(item.unitPrice)}
-                  </li>
-                ))}
-              </ul>
+          <li className="order" key={order.id}>
+            <div className="order-head">
+              <p className="order-id mono">{order.id}</p>
+              <p className="status-chip">{order.status}</p>
+              <p className="order-date">{new Date(order.createdAt).toLocaleString()}</p>
             </div>
-            <p className="price">{formatMoney(order.total, order.currency)}</p>
+            <ul className="order-items">
+              {order.items.map((item) => (
+                <li key={item.productId}>
+                  <span>
+                    {item.name} × {item.quantity}
+                  </span>
+                  <span className="mono">{formatMoney(item.unitPrice * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="order-total">
+              <span>Total</span>
+              <span className="mono">{formatMoney(order.total, order.currency)}</span>
+            </p>
           </li>
         ))}
       </ul>

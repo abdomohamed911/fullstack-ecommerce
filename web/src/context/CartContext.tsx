@@ -1,14 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Product } from "../api/client";
-
-export interface CartLine {
-  productId: string;
-  slug: string;
-  name: string;
-  unitPrice: number;
-  quantity: number;
-  imageUrl: string;
-}
+import {
+  addLine,
+  cartCount,
+  cartTotal,
+  removeLine,
+  setLineQuantity,
+  type CartLine,
+} from "../lib/cart";
 
 interface CartContextValue {
   lines: CartLine[];
@@ -27,8 +26,8 @@ function readStoredCart(): CartLine[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as CartLine[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CartLine[]) : [];
   } catch {
     return [];
   }
@@ -42,48 +41,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines]);
 
   const add = useCallback((product: Product, quantity = 1) => {
-    setLines((current) => {
-      const existing = current.find((line) => line.productId === product._id);
-      if (existing) {
-        return current.map((line) =>
-          line.productId === product._id
-            ? { ...line, quantity: Math.min(line.quantity + quantity, product.stock || line.quantity) }
-            : line,
-        );
-      }
-      return [
-        ...current,
-        {
-          productId: product._id,
-          slug: product.slug,
-          name: product.name,
-          unitPrice: product.price,
-          quantity,
-          imageUrl: product.imageUrl,
-        },
-      ];
-    });
+    setLines((current) => addLine(current, product, quantity));
   }, []);
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
-    setLines((current) =>
-      quantity <= 0
-        ? current.filter((line) => line.productId !== productId)
-        : current.map((line) => (line.productId === productId ? { ...line, quantity } : line)),
-    );
+    setLines((current) => setLineQuantity(current, productId, quantity));
   }, []);
 
   const remove = useCallback((productId: string) => {
-    setLines((current) => current.filter((line) => line.productId !== productId));
+    setLines((current) => removeLine(current, productId));
   }, []);
 
   const clear = useCallback(() => setLines([]), []);
 
-  const value = useMemo(() => {
-    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
-    const total = Math.round(lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0) * 100) / 100;
-    return { lines, count, total, add, setQuantity, remove, clear };
-  }, [lines, add, setQuantity, remove, clear]);
+  const value = useMemo(
+    () => ({ lines, count: cartCount(lines), total: cartTotal(lines), add, setQuantity, remove, clear }),
+    [lines, add, setQuantity, remove, clear],
+  );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

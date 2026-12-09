@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { IS_DEMO } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
 export function Login() {
@@ -15,7 +16,7 @@ export function Login() {
 
   const target = (location.state as { from?: string } | null)?.from ?? "/";
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError(null);
@@ -24,51 +25,77 @@ export function Login() {
       else await register(email, password, name);
       navigate(target, { replace: true });
     } catch (cause) {
-      setError((cause as Error).message);
+      setError((cause as Error).message || "That did not work. Try again.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="narrow">
+    <section className="page-narrow">
       <h1>{mode === "login" ? "Sign in" : "Create an account"}</h1>
       <form className="form" onSubmit={submit}>
         {mode === "register" ? (
-          <label className="field">
-            <span>Name</span>
-            <input required value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
+          <div className="field">
+            <label className="label" htmlFor="name">
+              Name
+            </label>
+            <input
+              id="name"
+              required
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </div>
         ) : null}
-        <label className="field">
-          <span>Email</span>
+        <div className="field">
+          <label className="label" htmlFor="email">
+            Email
+          </label>
           <input
+            id="email"
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-        </label>
-        <label className="field">
-          <span>Password</span>
+        </div>
+        <div className="field">
+          <label className="label" htmlFor="password">
+            Password
+          </label>
           <input
+            id="password"
             type="password"
             required
             minLength={mode === "register" ? 8 : 1}
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-        </label>
-        {error ? <p className="error">{error}</p> : null}
-        <button type="submit" className="primary" disabled={busy}>
+        </div>
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy ? "Working…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
+        {IS_DEMO ? (
+          <p className="form-note">
+            Demo build: any email and any password sign you in, because there is no server to check
+            them.
+          </p>
+        ) : null}
       </form>
-      <p className="muted">
+      <p className="notice">
         {mode === "login" ? "No account yet?" : "Already registered?"}{" "}
         <button
           type="button"
-          className="link"
+          className="btn btn-quiet"
           onClick={() => setMode(mode === "login" ? "register" : "login")}
         >
           {mode === "login" ? "Create one" : "Sign in"}

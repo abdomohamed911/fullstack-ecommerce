@@ -1,3 +1,5 @@
+import type { ArtKey } from "../data/catalogue";
+
 export interface Product {
   _id: string;
   slug: string;
@@ -10,6 +12,8 @@ export interface Product {
   stock: number;
   rating: number;
   imageUrl: string;
+  /** Present on the static demo build, which draws the goods instead of loading photos. */
+  art?: ArtKey;
   tags: string[];
 }
 
@@ -52,7 +56,7 @@ export interface AuthUser {
   role: "customer" | "admin";
 }
 
-import { mockApi } from "./mock";
+import { createMockApi } from "./mock";
 
 const TOKEN_KEY = "storefront.token";
 
@@ -113,7 +117,21 @@ function toQuery(params: ListParams): string {
   return query ? `?${query}` : "";
 }
 
-const realApi = {
+export interface StoreApi {
+  listProducts(params: ListParams): Promise<ProductList>;
+  getProduct(slug: string): Promise<{ product: Product }>;
+  listCategories(): Promise<{ categories: string[] }>;
+  login(email: string, password: string): Promise<{ token: string; user: AuthUser }>;
+  register(email: string, password: string, name: string): Promise<{ token: string; user: AuthUser }>;
+  me(): Promise<{ user: AuthUser }>;
+  createOrder(
+    items: { productId: string; quantity: number }[],
+    shippingAddress: ShippingAddress,
+  ): Promise<{ order: Order }>;
+  myOrders(): Promise<{ orders: Order[] }>;
+}
+
+const realApi: StoreApi = {
   listProducts: (params: ListParams) => request<ProductList>(`/products${toQuery(params)}`),
   getProduct: (slug: string) => request<{ product: Product }>(`/products/${slug}`),
   listCategories: () => request<{ categories: string[] }>("/products/categories"),
@@ -138,9 +156,12 @@ const realApi = {
 
 /**
  * The static demo build has no server behind it, so it swaps the whole client
- * for an in-browser mock with the same method shapes.
+ * for an in-browser mock that implements the same interface.
  */
-export const api: typeof realApi = import.meta.env.VITE_DEMO === "1" ? mockApi : realApi;
+export const api: StoreApi = import.meta.env.VITE_DEMO === "1" ? createMockApi() : realApi;
+
+/** True in the static demo build, where an in-browser mock replaces the API. */
+export const IS_DEMO = import.meta.env.VITE_DEMO === "1";
 
 export function formatMoney(amount: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);

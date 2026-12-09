@@ -8,57 +8,52 @@ export function Cart() {
 
   if (lines.length === 0) {
     return (
-      <section>
+      <section className="page-narrow">
         <h1>Cart</h1>
-        <p className="empty">Your cart is empty.</p>
+        <p className="notice">Your cart is empty.</p>
         <Link to="/">Browse the catalogue</Link>
       </section>
     );
   }
 
   return (
-    <section>
+    <section className="page">
       <h1>Cart</h1>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            <th>Subtotal</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line) => (
-            <tr key={line.productId}>
-              <td>
-                <Link to={`/product/${line.slug}`}>{line.name}</Link>
-              </td>
-              <td>{formatMoney(line.unitPrice)}</td>
-              <td>
-                <input
-                  type="number"
-                  min={0}
-                  value={line.quantity}
-                  aria-label={`Quantity for ${line.name}`}
-                  onChange={(event) => setQuantity(line.productId, Number(event.target.value) || 0)}
-                />
-              </td>
-              <td>{formatMoney(line.unitPrice * line.quantity)}</td>
-              <td>
-                <button type="button" className="link" onClick={() => remove(line.productId)}>
-                  Remove
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="cart-footer">
-        <p className="price">Total {formatMoney(total)}</p>
-        <button type="button" className="primary" onClick={() => navigate("/checkout")}>
-          Checkout
+      <ul className="cart-list">
+        {lines.map((line) => (
+          <li className="cart-row" key={line.productId}>
+            <div className="cart-item">
+              <Link to={`/product/${line.slug}`}>{line.name}</Link>
+              <p className="cart-meta">{formatMoney(line.unitPrice)} each</p>
+            </div>
+            <div className="cart-qty">
+              <label className="label" htmlFor={`qty-${line.productId}`}>
+                Quantity
+              </label>
+              <input
+                id={`qty-${line.productId}`}
+                type="number"
+                min={0}
+                value={line.quantity}
+                onChange={(event) => setQuantity(line.productId, Number(event.target.value) || 0)}
+              />
+            </div>
+            <p className="cart-line-total">{formatMoney(line.unitPrice * line.quantity)}</p>
+            <button type="button" className="btn btn-quiet" onClick={() => remove(line.productId)}>
+              Remove
+              <span className="sr-only"> {line.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="cart-summary">
+        <div>
+          <p className="cart-summary-label">Subtotal</p>
+          <p className="cart-total">{formatMoney(total)}</p>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={() => navigate("/checkout")}>
+          Continue to checkout
         </button>
       </div>
     </section>
