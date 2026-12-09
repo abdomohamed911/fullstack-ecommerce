@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { IS_DEMO } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useDocTitle, useI18n } from "../i18n";
 
@@ -81,17 +80,6 @@ export function Login() {
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy ? t("Working…") : mode === "login" ? t("Sign in") : t("Create account")}
         </button>
-        {IS_DEMO ? (
-          <div className="demo-callout" role="note">
-            <p>
-              {t("Demo sign-in:")} <span className="mono">demo@example.com</span>{" "}
-              {t("with password")} <span className="mono">demo1234</span>
-              {t(
-                ". Any email and password work, because there is no server to check them, and the account exists only in this browser.",
-              )}
-            </p>
-          </div>
-        ) : null}
       </form>
       <p className="notice">
         {mode === "login" ? t("No account yet?") : t("Already registered?")}{" "}

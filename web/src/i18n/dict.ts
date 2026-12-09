@@ -71,7 +71,6 @@ export const AR: Record<string, string> = {
   "Decrease quantity": "تقليل الكمية",
   "Delivery address (test values)": "عنوان التوصيل (بيانات تجريبية)",
   "Delivery estimate": "تقدير التوصيل",
-  "Demo sign-in:": "دخول تجريبي:",
   Depth: "العمق",
   "Drag to turn it": "اسحب لتدويره",
   "Drawn from the bench notes": "مرسوم من ملاحظات الورشة",
@@ -155,8 +154,6 @@ export const AR: Record<string, string> = {
     "الدفع محاكى. الرقم 4242 4242 4242 4242 هو رقم الاختبار المنشور من Stripe: لا يُخصم شيء، وتبقى البيانات في هذه الصفحة، ويظهر آخر أربعة أرقام فقط في خطوة المراجعة.",
   "No payment is taken and nothing ships. The card and address below are test values, so please do not enter real ones.":
     "لا يُخصم أي مبلغ ولا يُشحن شيء. البطاقة والعنوان أدناه بيانات تجريبية، فالرجاء عدم إدخال بيانات حقيقية.",
-  ". Any email and password work, because there is no server to check them, and the account exists only in this browser.":
-    ". أي بريد وكلمة مرور يعملان، لأنه لا يوجد خادم للتحقق، والحساب موجود في هذا المتصفح فقط.",
   "Photos from buyers, drawn from the catalogue art": "صور من المشترين، مأخوذة من رسوم الكتالوج",
   "Place order · {total}": "تأكيد الطلب · {total}",
   "Placing order…": "جارٍ تأكيد الطلب…",
@@ -269,7 +266,6 @@ export const AR: Record<string, string> = {
   sec: "ث",
   "in {name}": "في {name}",
   "matching “{term}”": "مطابقة لـ «{term}»",
-  "with password": "وكلمة المرور",
   "{name} ending {last4}": "{name} تنتهي بـ {last4}",
   "{name} is sold out": "{name} نفدت كميته",
   "{n} colours": "{n} ألوان",

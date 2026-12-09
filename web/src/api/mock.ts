@@ -2,7 +2,9 @@
  * In-browser stand-in for the Express API, used only by the static demo build
  * (VITE_DEMO=1). It keeps the same shapes and the same rules the real API
  * enforces: prices come from the catalogue, stock cannot go below zero, and a
- * missing token means 401. Data lives in memory and resets on reload.
+ * missing token means 401. The signed-in user and the orders placed are kept in
+ * the browser's storage, so a reload does not sign you out or empty your orders;
+ * the catalogue and its stock reset on reload.
  */
 import { CATALOGUE } from "../data/catalogue";
 import { ApiError } from "./client";
@@ -55,11 +57,32 @@ function matchesQuery(product: Product, needle: string): boolean {
   );
 }
 
+const USER_KEY = "storefront.demo.user";
+const ORDERS_KEY = "storefront.demo.orders";
+
+function readStored<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: unknown): void {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage can be blocked; the demo then keeps working in memory */
+  }
+}
+
 /** Each call returns an independent shop: its own catalogue copy, orders and user. */
 export function createMockApi(): StoreApi {
   const catalogue = buildCatalogue();
-  const orders: Order[] = [];
-  let currentUser: AuthUser | null = null;
+  const orders: Order[] = readStored<Order[]>(ORDERS_KEY) ?? [];
+  let currentUser: AuthUser | null = readStored<AuthUser>(USER_KEY);
 
   function requireUser(): AuthUser {
     if (!currentUser) throw new ApiError(401, "unauthorized", "Sign in to continue.");
@@ -112,6 +135,7 @@ export function createMockApi(): StoreApi {
         name: email.split("@")[0] ?? "Shopper",
         role: "customer",
       };
+      writeStored(USER_KEY, currentUser);
       return { token: "demo-token", user: currentUser };
     },
 
@@ -127,6 +151,7 @@ export function createMockApi(): StoreApi {
         throw new ApiError(400, "validation_failed", "Passwords need at least 8 characters.");
       }
       currentUser = { id: "demo-user", email, name: name || "Shopper", role: "customer" };
+      writeStored(USER_KEY, currentUser);
       return { token: "demo-token", user: currentUser };
     },
 
@@ -170,6 +195,7 @@ export function createMockApi(): StoreApi {
         createdAt: new Date().toISOString(),
       };
       orders.unshift(order);
+      writeStored(ORDERS_KEY, orders);
       return { order };
     },
 
