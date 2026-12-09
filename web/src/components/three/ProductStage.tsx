@@ -1,6 +1,6 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, PresentationControls } from "@react-three/drei";
-import { Suspense, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { Group } from "three";
 import type { ArtKey } from "../../data/catalogue";
@@ -11,6 +11,62 @@ function Spin({ children, speed }: { children: React.ReactNode; speed: number })
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.y += delta * speed;
   });
+  return <group ref={ref}>{children}</group>;
+}
+
+/**
+ * Drag to turn the object. The turn is unbounded: dragging keeps adding to the
+ * same angle, so the object goes all the way round in either direction with no
+ * stop point and no snap back. A release keeps the last bit of speed and lets
+ * it decay. Pointer events cover a mouse, a finger and a pen alike.
+ */
+function DragTurn({ children }: { children: React.ReactNode }) {
+  const ref = useRef<Group>(null);
+  const drag = useRef({ active: false, lastX: 0, spin: 0, velocity: 0 });
+  const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const down = (event: PointerEvent) => {
+      drag.current.active = true;
+      drag.current.lastX = event.clientX;
+      drag.current.velocity = 0;
+      el.setPointerCapture?.(event.pointerId);
+    };
+    const move = (event: PointerEvent) => {
+      if (!drag.current.active) return;
+      const dx = event.clientX - drag.current.lastX;
+      drag.current.lastX = event.clientX;
+      const step = dx * 0.012;
+      drag.current.spin += step;
+      drag.current.velocity = step;
+    };
+    const up = (event: PointerEvent) => {
+      drag.current.active = false;
+      el.releasePointerCapture?.(event.pointerId);
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+  }, [gl]);
+
+  useFrame(() => {
+    const state = drag.current;
+    if (!state.active) {
+      state.spin += state.velocity;
+      state.velocity *= 0.95;
+      if (Math.abs(state.velocity) < 0.0002) state.velocity = 0;
+    }
+    if (ref.current) ref.current.rotation.y = state.spin;
+  });
+
   return <group ref={ref}>{children}</group>;
 }
 
@@ -46,13 +102,15 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
   return (
     <Canvas
       className={className}
+      style={{ touchAction: "none" }}
       shadows
       dpr={[1, 1.8]}
       camera={{ position: [1.15, 0.95, 3.1], fov: 34 }}
       gl={{ antialias: true }}
     >
       <color attach="background" args={["#ece3d1"]} />
-      <ambientLight intensity={0.55} />
+      <ambientLight intensity={0.8} />
+      <hemisphereLight args={["#ffffff", "#d9cdb6", 0.55]} />
       <directionalLight
         position={[3, 5, 4]}
         intensity={2.4}
@@ -64,20 +122,7 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
       <directionalLight position={[-1, 3.5, -6]} intensity={0.9} color="#dfe8ff" />
 
       <Suspense fallback={null}>
-        {interactive ? (
-          <PresentationControls
-            global
-            snap
-            rotation={[0.08, 0.5, 0]}
-            polar={[-0.25, 0.45]}
-            azimuth={[-1, 1]}
-            config={{ mass: 2, tension: 220 }}
-          >
-            {model}
-          </PresentationControls>
-        ) : (
-          model
-        )}
+        {interactive ? <DragTurn>{model}</DragTurn> : model}
 
         <ContactShadows position={[0, -0.62, 0]} opacity={0.42} scale={7} blur={2.4} far={1.8} />
 

@@ -361,43 +361,50 @@ function Board({ colour }: { colour: string }) {
 }
 
 function Mug({ colour }: { colour: string }) {
-  // Enamel over steel: a narrower base, a wall thick enough to read as a rim,
-  // and a C-shaped handle whose two ends sit inside the wall. The inside is a
-  // shade deeper than the outside so the cavity reads from above.
+  // Built to a real 350 ml enamel camp mug (Falcon: 8 cm tall, 8 cm across the
+  // rim, 8 cm at the base). At this scene's scale 1 cm is 0.075 units, so the
+  // mug is 0.6 tall with a 0.30 radius, a 2 mm wall (0.016), a rolled rim that
+  // stands 0.007 proud, and a flat strap handle 1 cm wide standing 3 cm off the
+  // body. The body is one lathe, so the inside is the same enamel as the
+  // outside; only the rolled rim carries a dark band.
   const body = useMemo<Array<[number, number]>>(
     () => [
       [0.0, 0.0],
-      [0.26, 0.0],
-      [0.3, 0.05],
-      [0.335, 0.56],
-      [0.335, 0.6],
-      [0.3, 0.6],
-      [0.3, 0.1],
-      [0.0, 0.1],
+      [0.295, 0.0],
+      [0.298, 0.04],
+      [0.302, 0.55],
+      [0.302, 0.583],
+      [0.296, 0.598],
+      [0.286, 0.598],
+      [0.284, 0.582],
+      [0.286, 0.06],
+      [0.284, 0.03],
+      [0.0, 0.03],
     ],
     [],
   );
-  const inside = useMemo<Array<[number, number]>>(
-    () => [
-      [0.292, 0.588],
-      [0.292, 0.118],
-      [0.0, 0.118],
-    ],
-    [],
-  );
+  const handle = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.298, 0.4, 0),
+      new THREE.Vector3(0.45, 0.37, 0),
+      new THREE.Vector3(0.52, 0.29, 0),
+      new THREE.Vector3(0.45, 0.21, 0),
+      new THREE.Vector3(0.298, 0.16, 0),
+    ]);
+    return new THREE.TubeGeometry(curve, 48, 0.011, 10, false);
+  }, []);
   return (
-    <group rotation={[0.2, -0.42, 0]} position={[0, -0.3, 0]} scale={1.1}>
-      <Turned profile={body} colour={colour} metalness={0.06} roughness={0.4} />
-      <Turned profile={inside} colour="#d6c7ab" metalness={0.02} roughness={0.55} />
-      {/* Rolled dark rim, sitting on the wall rather than cutting through it. */}
-      <mesh castShadow position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.318, 0.019, 32, 96]} />
-        <Surface color="#3b3d40" metalness={0.35} roughness={0.45} />
+    <group rotation={[0.26, -0.5, 0]} position={[0, -0.44, 0]} scale={1.15}>
+      <Turned profile={body} colour={colour} metalness={0.05} roughness={0.34} />
+      {/* The strap is a tube flattened across the mug, so it reads as 1 cm of
+          flat enamel strap rather than wire. */}
+      <mesh castShadow geometry={handle} scale={[1, 1, 3.4]}>
+        <Surface color={colour} metalness={0.05} roughness={0.34} />
       </mesh>
-      {/* Handle: both ends buried in the wall, so there is no gap at the join. */}
-      <mesh castShadow position={[0.3, 0.33, 0]} rotation={[0, 0, Math.PI * 0.75]}>
-        <torusGeometry args={[0.2, 0.038, 18, 40, Math.PI * 1.5]} />
-        <Surface color={colour} metalness={0.06} roughness={0.4} />
+      {/* Exposed steel edge of the rolled rim: a thin dark band on the rim only. */}
+      <mesh castShadow position={[0, 0.599, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.293, 0.007, 20, 96]} />
+        <Surface color="#3b3d40" metalness={0.4} roughness={0.4} />
       </mesh>
     </group>
   );
