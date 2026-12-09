@@ -4870,6 +4870,40 @@ html[dir="rtl"] .step-dot {
   text-decoration: none;
 }
 
+.foot-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.foot-join {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.foot-join input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.foot-join .btn {
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.foot-col-more .foot-selects {
+  gap: 10px;
+}
+
 .foot-meta {
   display: flex;
   align-items: center;
