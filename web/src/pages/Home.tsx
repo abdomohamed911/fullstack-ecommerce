@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, formatMoney, type Product, type ProductList } from "../api/client";
-import { ItemArt } from "../components/ItemArt";
+import { api, type Product, type ProductList } from "../api/client";
+import { CategoryStrip } from "../components/CategoryStrip";
+import { DealBand } from "../components/DealBand";
+import { HeroCarousel } from "../components/HeroCarousel";
 import { ProductCard } from "../components/ProductCard";
+import { ProductCarousel } from "../components/ProductCarousel";
 import { ProductStage } from "../components/three/ProductStage";
-import { useReveal } from "../hooks/useReveal";
+import { ReturnIcon, ShieldIcon, TruckIcon } from "../components/icons";
+import { useRevealAll } from "../hooks/useReveal";
 
 const CATEGORY_BLURB: Record<string, string> = {
   Kitchen: "Cast iron, carbon steel, stoneware.",
@@ -12,6 +16,15 @@ const CATEGORY_BLURB: Record<string, string> = {
   Bags: "Waxed canvas and bridle leather.",
   Outdoors: "Wool, ash, enamel.",
 };
+
+const PAGE_SIZE = 12;
+
+const SORTS = [
+  { value: "newest", label: "Newest first" },
+  { value: "price_asc", label: "Price, low to high" },
+  { value: "price_desc", label: "Price, high to low" },
+  { value: "name", label: "Name, A to Z" },
+];
 
 const TESTIMONIALS = [
   {
@@ -37,25 +50,14 @@ const TESTIMONIALS = [
   },
 ];
 
-const PAGE_SIZE = 12;
-
-const SORTS = [
-  { value: "newest", label: "Newest first" },
-  { value: "price_asc", label: "Price, low to high" },
-  { value: "price_desc", label: "Price, high to low" },
-  { value: "name", label: "Name, A to Z" },
-];
-
 export function Home() {
+  useRevealAll();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
-  const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const [category, setCategory] = useState("");
   const [hero, setHero] = useState<Product | null>(null);
-  const [fresh, setFresh] = useState<Product[]>([]);
-  const heroRef = useReveal<HTMLDivElement>();
-  const freshRef = useReveal<HTMLDivElement>();
-  const shopRef = useReveal<HTMLDivElement>();
+  const [all, setAll] = useState<Product[]>([]);
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -63,9 +65,13 @@ export function Home() {
   const [data, setData] = useState<ProductList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState("");
-  const [joined, setJoined] = useState(false);
-  const [spotlight, setSpotlight] = useState<Product[]>([]);
+
+  useEffect(() => {
+    setCategory(searchParams.get("category") ?? "");
+    setSubmitted(searchParams.get("search") ?? "");
+    setQuery(searchParams.get("search") ?? "");
+    setPage(1);
+  }, [searchParams]);
 
   useEffect(() => {
     api
@@ -73,16 +79,9 @@ export function Home() {
       .then((result) => setHero(result.product))
       .catch(() => setHero(null));
     api
-      .listProducts({ limit: 4, sort: "newest" })
-      .then((result) => setFresh(result.items))
-      .catch(() => setFresh([]));
-    api
-      .listProducts({ limit: 8, sort: "price_desc" })
-      .then((result) => setSpotlight(result.items.slice(0, 3)))
-      .catch(() => setSpotlight([]));
-  }, []);
-
-  useEffect(() => {
+      .listProducts({ limit: 50, sort: "newest" })
+      .then((result) => setAll(result.items))
+      .catch(() => setAll([]));
     api
       .listCategories()
       .then((result) => setCategories(result.categories))
@@ -118,6 +117,9 @@ export function Home() {
   }, [submitted, category, sort, page, attempt]);
 
   const filtered = Boolean(submitted || category);
+  const fresh = all.slice(0, 6);
+  const bestsellers = all.filter((item) => item.badge === "bestseller");
+  const deals = all.filter((item) => item.compareAtPrice && item.compareAtPrice > item.price);
 
   function clearFilters() {
     setQuery("");
@@ -128,80 +130,37 @@ export function Home() {
 
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy reveal" ref={heroRef}>
-          <p className="eyebrow">Halden · small-batch goods</p>
-          <h1 id="hero-title">
-            Things you keep
-            <br />
-            for twenty years.
-          </h1>
-          <p className="hero-lede">
-            Cast iron, waxed canvas, wool and brass. Eighteen pieces for the kitchen, the desk and the
-            trail, made to be repaired rather than replaced.
-          </p>
-          <div className="hero-actions">
-            <a className="btn btn-primary" href="#shop">
-              Shop the catalogue
-            </a>
-            <Link className="btn" to="/product/no-4-cast-iron-skillet">
-              Look at the No. 4 skillet
-            </Link>
-          </div>
-          <dl className="hero-facts">
-            <div>
-              <dt>Made in</dt>
-              <dd>Small batches</dd>
-            </div>
-            <div>
-              <dt>Repairs</dt>
-              <dd>Free, for life</dd>
-            </div>
-            <div>
-              <dt>Ships</dt>
-              <dd>Within 2 days</dd>
-            </div>
-          </dl>
-        </div>
-        <div className="hero-stage">
-          {hero?.art ? <ProductStage art={hero.art} colour="#26262a" spin={0.22} interactive /> : null}
-          <p className="hero-caption">
-            <span>No. 4 Cast Iron Skillet</span>
-            <span className="mono">$68.00</span>
-          </p>
-        </div>
-      </section>
+      <HeroCarousel hero={hero} />
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[0, 1].map((copy) => (
-            <p className="marquee-line" key={copy}>
-              <span>Free repairs for life</span>
-              <span>Small batches</span>
-              <span>Ships within two days</span>
-              <span>Eighteen pieces</span>
-              <span>Repaired, not replaced</span>
-              <span>Free repairs for life</span>
-              <span>Small batches</span>
-              <span>Ships within two days</span>
-              <span>Eighteen pieces</span>
-              <span>Repaired, not replaced</span>
-            </p>
-          ))}
-        </div>
-      </div>
+      <ul className="trust-strip" aria-label="What the shop promises">
+        <li>
+          <TruckIcon />
+          <span>
+            <strong>Free shipping over $75</strong>
+            Ships within two days
+          </span>
+        </li>
+        <li>
+          <ReturnIcon />
+          <span>
+            <strong>30-day returns</strong>
+            No questions, no restocking fee
+          </span>
+        </li>
+        <li>
+          <ShieldIcon />
+          <span>
+            <strong>Repairs for life</strong>
+            Send it back, we fix it free
+          </span>
+        </li>
+      </ul>
 
-      <section className="fresh reveal" aria-labelledby="fresh-title" ref={freshRef}>
-        <div className="section-head">
-          <h2 id="fresh-title">New this month</h2>
-          <a href="#shop">All eighteen pieces</a>
-        </div>
-        <div className="grid">
-          {fresh.map((item) => (
-            <ProductCard key={item._id} product={item} />
-          ))}
-        </div>
-      </section>
+      <CategoryStrip />
+
+      <DealBand items={deals} />
+
+      <ProductCarousel title="New this month" items={fresh} linkLabel="All eighteen pieces" />
 
       <section className="band editorial reveal" aria-labelledby="editorial-title">
         <div className="editorial-media">
@@ -211,9 +170,9 @@ export function Home() {
           <p className="eyebrow">In the workshop</p>
           <h2 id="editorial-title">One pan, seasoned for a lifetime</h2>
           <p>
-            The No. 4 is cast in one piece, machined flat and seasoned with flaxseed oil before it
-            leaves the bench. It takes a sear at 250°C, goes straight into the oven, and gets better
-            every time you wash it.
+            The No. 4 is cast in one piece, machined flat and seasoned with flaxseed oil before it leaves
+            the bench. It takes a sear at 250°C, goes straight into the oven, and gets better every time
+            you wash it.
           </p>
           <dl className="editorial-facts">
             <div>
@@ -235,61 +194,16 @@ export function Home() {
         </div>
       </section>
 
-      <section className="band-tight reveal" aria-labelledby="categories-title">
-        <div className="section-head">
-          <h2 id="categories-title">Four shelves</h2>
-          <a href="#shop">Jump to the catalogue</a>
-        </div>
-        <div className="category-strip">
-        {["Kitchen", "Desk", "Bags", "Outdoors"].map((name) => (
-          <button
-            key={name}
-            type="button"
-            className="category-tile"
-            onClick={() => {
-              setCategory(name);
-              setPage(1);
-              document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-          >
-            <span className="category-name">{name}</span>
-            <span className="category-blurb">{CATEGORY_BLURB[name]}</span>
-          </button>
-        ))}
-        </div>
-      </section>
-
-      <section className="band band-tint spotlight reveal" aria-labelledby="spotlight-title">
-        <div className="section-head">
-          <h2 id="spotlight-title">The most kept</h2>
-          <a href="#shop">See everything</a>
-        </div>
-        <ul className="spotlight-list">
-          {spotlight.map((item, index) => (
-            <li className="spotlight-item" key={item._id}>
-              <Link className="spotlight-art" to={`/product/${item.slug}`} tabIndex={-1} aria-hidden="true">
-                {item.art ? <ItemArt art={item.art} /> : <img src={item.imageUrl} alt="" loading="lazy" />}
-              </Link>
-              <div>
-                <p className="spotlight-rank mono">{String(index + 1).padStart(2, "0")}</p>
-                <h3>
-                  <Link to={`/product/${item.slug}`}>{item.name}</Link>
-                </h3>
-                <p className="spotlight-price mono">{formatMoney(item.price, item.currency)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ProductCarousel title="Bestsellers" items={bestsellers} linkLabel="See all bestsellers" />
 
       <section className="band story reveal" aria-labelledby="story-title">
         <div className="story-copy">
           <p className="eyebrow">Why it lasts</p>
           <h2 id="story-title">Made to be mended</h2>
           <p>
-            Every piece is built around a repair: a handle that unscrews, a seam that can be restitched,
-            a blade that can be ground back. Send anything back and it comes home fixed, free, for as
-            long as you own it.
+            Every piece is built around a repair: a handle that unscrews, a seam that can be restitched, a
+            blade that can be ground back. Send anything back and it comes home fixed, free, for as long
+            as you own it.
           </p>
           <p>
             Halden is a fictional brand written for this project. The catalogue, the reviews and the
@@ -343,181 +257,193 @@ export function Home() {
         <div>
           <h2 id="newsletter-title">Notes from the workshop</h2>
           <p>
-            One letter a month: what came off the bench, what is being repaired, and what is nearly
-            gone. This demo keeps the address in the page and sends nothing.
+            One letter a month: what came off the bench, what is being repaired, and what is nearly gone.
+            This demo keeps the address in the page and sends nothing.
           </p>
         </div>
-        {joined ? (
-          <p className="newsletter-done" role="status">
-            Thank you. Nothing was sent anywhere, because this demo has no server.
+        <NewsletterForm />
+      </section>
+
+      <section className="listing reveal" id="shop" aria-labelledby="listing-title">
+        {category ? (
+          <div className="category-head">
+            <p className="eyebrow">Shelf</p>
+            <h1>{category}</h1>
+            <p className="category-head-blurb">{CATEGORY_BLURB[category] ?? "Selected pieces."}</p>
+          </div>
+        ) : null}
+
+        <div className="listing-head">
+          <h1 id="listing-title">{category ? "In this shelf" : "Catalogue"}</h1>
+          <p className="listing-note">
+            {data ? `${data.total} ${data.total === 1 ? "item" : "items"}` : "Loading items"}
+            {category ? ` in ${category}` : ""}
+            {submitted ? ` matching “${submitted}”` : ""}
           </p>
-        ) : (
-          <form
-            className="newsletter-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (email.trim()) setJoined(true);
-            }}
-          >
-            <label className="label" htmlFor="newsletter-email">
-              Email
+        </div>
+
+        <form
+          className="filters"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setPage(1);
+            setSubmitted(query.trim());
+          }}
+        >
+          <div className="filter filter-search">
+            <label className="label" htmlFor="search">
+              Search
             </label>
-            <div className="newsletter-row">
-              <input
-                id="newsletter-email"
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <button type="submit" className="btn btn-primary">
-                Join the list
+            <input
+              id="search"
+              type="search"
+              placeholder="Knife, walnut, enamel"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+
+          <div className="filter">
+            <label className="label" htmlFor="category">
+              Category
+            </label>
+            <select
+              id="category"
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All categories</option>
+              {categories.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="filter">
+            <label className="label" htmlFor="sort">
+              Sort
+            </label>
+            <select id="sort" value={sort} onChange={(event) => setSort(event.target.value)}>
+              {SORTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="filter filter-actions">
+            <button type="submit" className="btn btn-primary">
+              Search
+            </button>
+            {filtered ? (
+              <button type="button" className="btn btn-quiet" onClick={clearFilters}>
+                Clear
+              </button>
+            ) : null}
+          </div>
+        </form>
+
+        <div className="results" aria-busy={loading}>
+          {error ? (
+            <div className="state state-error" role="alert">
+              <p>{error}</p>
+              <button type="button" className="btn" onClick={() => setAttempt((value) => value + 1)}>
+                Try again
               </button>
             </div>
-          </form>
-        )}
-      </section>
+          ) : null}
 
-      <section className="listing reveal" id="shop" ref={shopRef}>
-      {category ? (
-        <div className="category-head">
-          <p className="eyebrow">Shelf</p>
-          <h1>{category}</h1>
-          <p className="category-head-blurb">{CATEGORY_BLURB[category] ?? "Selected pieces."}</p>
-        </div>
-      ) : null}
-      <div className="listing-head">
-        <h1>{category ? "In this shelf" : "Catalogue"}</h1>
-        <p className="listing-note">
-          {data ? `${data.total} ${data.total === 1 ? "item" : "items"}` : "Loading items"}
-          {category ? ` in ${category}` : ""}
-          {submitted ? ` matching “${submitted}”` : ""}
-        </p>
-      </div>
+          {!error && loading && !data ? <p className="notice">Loading the catalogue…</p> : null}
 
-      <form
-        className="filters"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setPage(1);
-          setSubmitted(query.trim());
-        }}
-      >
-        <div className="filter filter-search">
-          <label className="label" htmlFor="search">
-            Search
-          </label>
-          <input
-            id="search"
-            type="search"
-            placeholder="Knife, walnut, enamel"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+          {!error && data && data.items.length === 0 ? (
+            <div className="state">
+              <p>Nothing matches {submitted ? `“${submitted}”` : "those filters"}.</p>
+              <button type="button" className="btn" onClick={clearFilters}>
+                Show everything
+              </button>
+            </div>
+          ) : null}
 
-        <div className="filter">
-          <label className="label" htmlFor="category">
-            Category
-          </label>
-          <select
-            id="category"
-            value={category}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All categories</option>
-            {categories.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="filter">
-          <label className="label" htmlFor="sort">
-            Sort
-          </label>
-          <select id="sort" value={sort} onChange={(event) => setSort(event.target.value)}>
-            {SORTS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="filter filter-actions">
-          <button type="submit" className="btn btn-primary">
-            Search
-          </button>
-          {filtered ? (
-            <button type="button" className="btn btn-quiet" onClick={clearFilters}>
-              Clear
-            </button>
+          {!error && data && data.items.length > 0 ? (
+            <div className="grid">
+              {data.items.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </div>
           ) : null}
         </div>
-      </form>
 
-      <div className="results" aria-busy={loading}>
-        {error ? (
-          <div className="state state-error" role="alert">
-            <p>{error}</p>
-            <button type="button" className="btn" onClick={() => setAttempt((value) => value + 1)}>
-              Try again
+        {data && data.pages > 1 && !error ? (
+          <nav className="pager" aria-label="Catalogue pages">
+            <button
+              type="button"
+              className="btn"
+              disabled={data.page <= 1}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+            >
+              Previous
             </button>
-          </div>
-        ) : null}
-
-        {!error && loading && !data ? <p className="notice">Loading the catalogue…</p> : null}
-
-        {!error && data && data.items.length === 0 ? (
-          <div className="state">
-            <p>Nothing matches {submitted ? `“${submitted}”` : "those filters"}.</p>
-            <button type="button" className="btn" onClick={clearFilters}>
-              Show everything
+            <p className="pager-status">
+              Page {data.page} of {data.pages}
+            </p>
+            <button
+              type="button"
+              className="btn"
+              disabled={data.page >= data.pages}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Next
             </button>
-          </div>
+          </nav>
         ) : null}
-
-        {!error && data && data.items.length > 0 ? (
-          <div className="grid">
-            {data.items.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      {data && data.pages > 1 && !error ? (
-        <nav className="pager" aria-label="Catalogue pages">
-          <button
-            type="button"
-            className="btn"
-            disabled={data.page <= 1}
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
-          >
-            Previous
-          </button>
-          <p className="pager-status">
-            Page {data.page} of {data.pages}
-          </p>
-          <button
-            type="button"
-            className="btn"
-            disabled={data.page >= data.pages}
-            onClick={() => setPage((current) => current + 1)}
-          >
-            Next
-          </button>
-        </nav>
-      ) : null}
       </section>
     </>
+  );
+}
+
+function NewsletterForm() {
+  const [email, setEmail] = useState("");
+  const [joined, setJoined] = useState(false);
+
+  if (joined) {
+    return (
+      <p className="newsletter-done" role="status">
+        Thank you. Nothing was sent anywhere, because this demo has no server.
+      </p>
+    );
+  }
+
+  return (
+    <form
+      className="newsletter-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (email.trim()) setJoined(true);
+      }}
+    >
+      <label className="label" htmlFor="newsletter-email">
+        Email
+      </label>
+      <div className="newsletter-row">
+        <input
+          id="newsletter-email"
+          type="email"
+          required
+          placeholder="you@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <button type="submit" className="btn btn-primary">
+          Join the list
+        </button>
+      </div>
+    </form>
   );
 }

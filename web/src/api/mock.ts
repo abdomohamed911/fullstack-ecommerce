@@ -34,6 +34,8 @@ function buildCatalogue(): Product[] {
     colours: item.colours,
     sizes: item.sizes,
     reviews: item.reviews,
+    compareAtPrice: item.compareAtPrice,
+    badge: item.badge,
     tags: item.tags,
   }));
 }

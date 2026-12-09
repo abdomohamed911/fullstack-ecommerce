@@ -1,4 +1,4 @@
-import type { ArtKey, ColourOption, Review, SizeOption } from "../data/catalogue";
+import type { ArtKey, Badge, ColourOption, Review, SizeOption } from "../data/catalogue";
 
 export interface Product {
   _id: string;
@@ -18,6 +18,8 @@ export interface Product {
   colours?: ColourOption[];
   sizes?: SizeOption[];
   reviews?: Review[];
+  compareAtPrice?: number;
+  badge?: Badge;
   tags: string[];
 }
 

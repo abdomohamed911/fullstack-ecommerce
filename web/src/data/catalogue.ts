@@ -46,6 +46,8 @@ export interface Review {
   body: string;
 }
 
+export type Badge = "bestseller" | "sale" | "new" | "low-stock";
+
 export interface CatalogueItem {
   slug: string;
   name: string;
@@ -59,6 +61,9 @@ export interface CatalogueItem {
   colours: ColourOption[];
   sizes: SizeOption[];
   reviews: Review[];
+  /** What the item sold for before the current price, when it is on offer. */
+  compareAtPrice?: number;
+  badge?: Badge;
 }
 
 const INK: ColourOption = { name: "Ink", hex: "#26262a" };
@@ -393,3 +398,33 @@ export const CATALOGUE: CatalogueItem[] = [
     ],
   },
 ];
+
+/**
+ * Offer prices and shelf badges, picked item by item. Kept in one place so the
+ * catalogue above stays readable, and applied once at import time.
+ */
+const DEALS: Record<string, { compareAtPrice?: number; badge?: Badge }> = {
+  "no-4-cast-iron-skillet": { compareAtPrice: 84, badge: "bestseller" },
+  "carbon-steel-chef-knife": { compareAtPrice: 120, badge: "sale" },
+  "stoneware-pour-over-set": { badge: "new" },
+  "walnut-cutting-board": { compareAtPrice: 90 },
+  "enamel-mug": { badge: "bestseller" },
+  "linen-tea-towels-pair": { compareAtPrice: 34 },
+  "oak-monitor-riser": { badge: "low-stock" },
+  "brass-desk-lamp": { compareAtPrice: 160, badge: "sale" },
+  "grid-notebook-a5": { badge: "new" },
+  "felt-desk-mat": { compareAtPrice: 56 },
+  "mechanical-pencil-05-mm": { badge: "bestseller" },
+  "waxed-canvas-tote": { compareAtPrice: 138 },
+  "bridle-leather-wallet": { badge: "bestseller" },
+  "weekender-duffel": { compareAtPrice: 168, badge: "sale" },
+  "merino-wool-blanket": { badge: "low-stock" },
+  "waxed-canvas-rucksack": { compareAtPrice: 108 },
+  "ash-folding-stool": { badge: "new" },
+  "enamel-tumbler": { compareAtPrice: 22 },
+};
+
+for (const item of CATALOGUE) {
+  const deal = DEALS[item.slug];
+  if (deal) Object.assign(item, deal);
+}

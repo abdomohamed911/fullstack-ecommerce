@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { IS_DEMO } from "./api/client";
-import { NavBar } from "./components/NavBar";
+import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./context/AuthContext";
 import { useRevealAll } from "./hooks/useReveal";
@@ -35,7 +35,7 @@ export default function App() {
           no server behind them. The Express, MongoDB and Redis API is in the repository.
         </p>
       ) : null}
-      <NavBar />
+      <SiteHeader />
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
