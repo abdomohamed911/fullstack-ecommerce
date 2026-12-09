@@ -39,8 +39,6 @@ export function ProductDetail() {
   const [delivery, setDelivery] = useState<string | null>(null);
   const [deliveryError, setDeliveryError] = useState<string | null>(null);
   const [showSticky, setShowSticky] = useState(false);
-  // ?rot= turns the model, used when checking a mesh from several sides.
-  const [rotY] = useState(() => Number(new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("rot") ?? 0));
   const buyRef = useRef<HTMLDivElement | null>(null);
 
   useDocTitle(product ? itemText(product.slug, locale, product).name : null);
@@ -157,7 +155,7 @@ export function ProductDetail() {
         <div className="product-media">
           <div className="stage">
             {view === "3d" && product.art ? (
-              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive rotY={rotY} />
+              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive />
             ) : product.art ? (
               <ItemArt art={product.art} />
             ) : (

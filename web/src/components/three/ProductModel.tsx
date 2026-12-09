@@ -311,13 +311,15 @@ function PourOver({ colour }: { colour: string }) {
     [],
   );
   return (
-    <group rotation={[0.05, -0.3, 0]} scale={1.05} position={[0, -0.22, 0]}>
-      <Turned profile={carafe} colour={colour} metalness={0.08} roughness={0.3} />
-      <mesh castShadow position={[0.26, 0.4, 0]} rotation={[Math.PI / 2, 0, -0.35]}>
-        <torusGeometry args={[0.16, 0.035, 14, 32, Math.PI * 1.25]} />
-        <Surface color={colour} metalness={0.08} roughness={0.3} />
-      </mesh>
-      <group position={[0, 0.66, 0]}>
+    <group rotation={[0.05, -0.3, 0]} scale={1.0} position={[0, -0.2, 0]}>
+      <group position={[-0.3, 0, 0.05]}>
+        <Turned profile={carafe} colour={colour} metalness={0.08} roughness={0.3} />
+        <mesh castShadow position={[0.26, 0.4, 0]} rotation={[Math.PI / 2, 0, -0.35]}>
+          <torusGeometry args={[0.16, 0.035, 14, 32, Math.PI * 1.25]} />
+          <Surface color={colour} metalness={0.08} roughness={0.3} />
+        </mesh>
+      </group>
+      <group position={[0.52, 0, 0.05]} scale={1.05}>
         <Turned profile={dripper} colour={colour} metalness={0.08} roughness={0.32} />
         <mesh castShadow position={[0, 0.36, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.33, 0.022, 12, 48]} />
@@ -507,7 +509,7 @@ function Lamp({ colour }: { colour: string }) {
 function Notebook({ colour }: { colour: string }) {
   const cover = useMemo(() => roundedRect(0.8, 1.08, 0.03), []);
   return (
-    <group rotation={[-0.16, 0.4, 0.03]} scale={1.05}>
+    <group rotation={[-1.28, 0.06, 0.12]} scale={1.05}>
       <Slab shape={cover} depth={0.09} bevel={0.008} colour={colour} roughness={0.7} />
       <Slab
         shape={roundedRect(0.74, 1.02, 0.02)}
