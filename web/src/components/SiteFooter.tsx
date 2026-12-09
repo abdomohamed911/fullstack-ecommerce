@@ -18,7 +18,7 @@ const COLUMNS = [
       { label: "Saved items", to: "/wishlist" },
       { label: "Cart", to: "/cart" },
       { label: "Orders", to: "/orders" },
-      { label: "Demo sign-in", to: "/login" },
+      { label: "Sign in", to: "/login" },
     ],
   },
   {
@@ -46,8 +46,8 @@ export function SiteFooter() {
         <div className="footer-brand">
           <p className="wordmark footer-mark">HALDEN</p>
           <p>
-            A fictional shop for things made to be repaired rather than replaced. Eighteen pieces, drawn
-            and written for this project.
+            Kitchen, desk and outdoors, made in small batches from cast iron, oak, canvas and wool. Every
+            piece can be repaired, and repairs are free for as long as you own it.
           </p>
           <PaymentMarks />
         </div>
@@ -71,27 +71,6 @@ export function SiteFooter() {
       </div>
 
       <div className="footer-mid">
-        <div className="app-badges" aria-label="Apps, if this shop had them">
-          <span className="app-badge">
-            <span className="app-badge-mark" aria-hidden="true">
-              
-            </span>
-            <span>
-              <small>Download on the</small>
-              App Store
-            </span>
-          </span>
-          <span className="app-badge">
-            <span className="app-badge-mark" aria-hidden="true">
-              ▷
-            </span>
-            <span>
-              <small>Get it on</small>
-              Google Play
-            </span>
-          </span>
-        </div>
-
         <div className="footer-socials" aria-label="Social accounts">
           <a href="https://github.com/abdomohamed911" aria-label="GitHub">
             GH
@@ -116,16 +95,11 @@ export function SiteFooter() {
             <option value="usd">USD $</option>
             <option value="egp">EGP £E</option>
           </select>
-          <p className="footer-note">Only English and USD are wired in this demo.</p>
         </div>
       </div>
 
       <div className="footer-base">
-        <p>© 2026 Halden, a demo brand. Prices in USD. Payment simulated.</p>
-        <p className="footer-small">
-          The storefront runs in your browser against sample data. No payment is taken and no order is
-          sent.
-        </p>
+        <p>© 2026 Halden. Prices in USD.</p>
       </div>
     </footer>
   );

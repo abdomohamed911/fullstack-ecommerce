@@ -142,7 +142,7 @@ export function ProductDetail() {
         <div className="product-media">
           <div className="stage">
             {view === "3d" && product.art ? (
-              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0.12} interactive />
+              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive />
             ) : product.art ? (
               <ItemArt art={product.art} />
             ) : (
@@ -232,7 +232,7 @@ export function ProductDetail() {
                   <summary>Size guide</summary>
                   <div className="size-guide-scroll">
                   <table>
-                    <caption>Measurements written for this demo catalogue</caption>
+                    <caption>Measurements in inches</caption>
                     <thead>
                       <tr>
                         <th scope="col">Size</th>

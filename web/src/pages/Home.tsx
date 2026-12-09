@@ -164,7 +164,7 @@ export function Home() {
 
       <section className="band editorial reveal" aria-labelledby="editorial-title">
         <div className="editorial-media">
-          {hero?.art ? <ProductStage art={hero.art} colour="#3a3a3f" spin={0.16} interactive /> : null}
+          {hero?.art ? <ProductStage art={hero.art} colour="#3a3a3f" spin={0} interactive /> : null}
         </div>
         <div className="editorial-copy">
           <p className="eyebrow">In the workshop</p>
@@ -205,10 +205,6 @@ export function Home() {
             blade that can be ground back. Send anything back and it comes home fixed, free, for as long
             as you own it.
           </p>
-          <p>
-            Halden is a fictional brand written for this project. The catalogue, the reviews and the
-            workshop notes are all sample text, and the shop runs on data in your browser.
-          </p>
           <Link className="btn" to="/product/carbon-steel-chef-knife">
             Read about the chef knife
           </Link>
@@ -235,7 +231,7 @@ export function Home() {
       <section className="band band-tint testimonials reveal" aria-labelledby="testimonials-title">
         <div className="section-head">
           <h2 id="testimonials-title">What people say</h2>
-          <p className="section-note">Sample reviews written for the demo catalogue</p>
+          <p className="section-note">Collected over the first two years</p>
         </div>
         <ul className="testimonial-list">
           {TESTIMONIALS.map((entry) => (
@@ -258,7 +254,6 @@ export function Home() {
           <h2 id="newsletter-title">Notes from the workshop</h2>
           <p>
             One letter a month: what came off the bench, what is being repaired, and what is nearly gone.
-            This demo keeps the address in the page and sends nothing.
           </p>
         </div>
         <NewsletterForm />
@@ -415,7 +410,7 @@ function NewsletterForm() {
   if (joined) {
     return (
       <p className="newsletter-done" role="status">
-        Thank you. Nothing was sent anywhere, because this demo has no server.
+        Thank you. You are on the list.
       </p>
     );
   }

@@ -1,9 +1,27 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PresentationControls } from "@react-three/drei";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Group } from "three";
 import type { ArtKey } from "../../data/catalogue";
 import { ProductModel } from "./ProductModel";
+
+/** Studio environment map so metal has something to reflect. */
+function StudioEnvironment() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = env.texture;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+  return null;
+}
 
 function Spin({ children, speed }: { children: React.ReactNode; speed: number }) {
   const ref = useRef<Group>(null);
@@ -45,7 +63,7 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
       className={className}
       shadows
       dpr={[1, 1.8]}
-      camera={{ position: [0, 0.55, 3.3], fov: 38 }}
+      camera={{ position: [1.15, 0.95, 3.1], fov: 34 }}
       gl={{ antialias: true }}
     >
       <color attach="background" args={["#ece3d1"]} />
@@ -59,6 +77,7 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
       />
       <directionalLight position={[-4, 2, -3]} intensity={0.55} color="#ffd9b0" />
 
+      <StudioEnvironment />
       <Suspense fallback={null}>
         {interactive ? (
           <PresentationControls
@@ -75,7 +94,7 @@ export function ProductStage({ art, colour, spin = 0, interactive = true, classN
           model
         )}
 
-        <ContactShadows position={[0, -0.62, 0]} opacity={0.34} scale={7} blur={2.6} far={1.8} />
+        <ContactShadows position={[0, -0.62, 0]} opacity={0.4} scale={7} blur={2.4} far={1.8} />
         <Environment resolution={64}>
           <Lightformer intensity={2} position={[0, 4, 2]} scale={[6, 3, 1]} />
           <Lightformer intensity={1.1} position={[-4, 1, 2]} scale={[3, 4, 1]} color="#ffe6c9" />

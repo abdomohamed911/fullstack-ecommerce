@@ -128,7 +128,7 @@ const PAYMENT_MARKS = ["VISA", "MC", "AMEX", "PayPal", "Apple Pay"];
 
 export function PaymentMarks() {
   return (
-    <ul className="pay-marks" aria-label="Payment methods the real shop would take. This demo takes none.">
+    <ul className="pay-marks" aria-label="Payment methods we accept">
       {PAYMENT_MARKS.map((mark) => (
         <li key={mark} className="pay-mark">
           {mark}

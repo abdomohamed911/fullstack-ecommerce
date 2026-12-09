@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { IS_DEMO } from "./api/client";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./context/AuthContext";
@@ -29,12 +28,6 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {IS_DEMO ? (
-        <p className="demo-strip">
-          Static demo: the catalogue, sign-in and orders run in this browser against sample data, with
-          no server behind them. The Express, MongoDB and Redis API is in the repository.
-        </p>
-      ) : null}
       <SiteHeader />
       <main id="main">
         <Routes>

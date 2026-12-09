@@ -4166,3 +4166,45 @@ h3 {
     background: linear-gradient(90deg, #101010 0%, rgba(16, 16, 16, 0) 8%);
   }
 }
+
+/* Tablet type step and touch targets that meet 44px. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .hero-title {
+    font-size: clamp(2.7rem, 5vw, 3.2rem);
+  }
+}
+
+@media (min-width: 1101px) {
+  .hero-title {
+    font-size: clamp(3rem, 3.4vw, 3.9rem);
+    max-width: 13ch;
+  }
+}
+
+@media (max-width: 1100px) {
+  .head-nav-link,
+  .head-action,
+  .head-signout,
+  .nav-search input,
+  .nav-search-go,
+  .btn,
+  .size-chip,
+  .chip {
+    min-height: 44px;
+  }
+
+  .head-nav-link,
+  .head-action {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .head-action {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .nav-search-go {
+    min-width: 44px;
+  }
+}

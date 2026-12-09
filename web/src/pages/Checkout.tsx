@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { IS_DEMO, api, formatMoney, type Order, type ShippingAddress } from "../api/client";
+import { api, formatMoney, type Order, type ShippingAddress } from "../api/client";
 import { useCart } from "../context/CartContext";
 
 /** Test values only: the demo is public and has no server, so nothing real should be typed here. */
@@ -146,9 +146,9 @@ export function Checkout() {
   return (
     <section className="page">
       <h1>Checkout</h1>
-      <p className="demo-callout" role="note">
-        Demo checkout. No payment is taken and no order is sent anywhere. The address and card below
-        are test values, and this page asks you not to type real ones.
+      <p className="form-note" role="note">
+        No payment is taken and nothing ships. The card and address below are test values, so please do
+        not enter real ones.
       </p>
 
       <ol className="steps">
@@ -335,11 +335,6 @@ export function Checkout() {
               {stepIndex === 0 ? "Back to cart" : "Back"}
             </button>
           </div>
-          {IS_DEMO ? (
-            <p className="form-note">
-              Demo build: no payment is taken and the order exists only in this browser tab.
-            </p>
-          ) : null}
         </div>
 
         <aside className="summary" aria-label="Order summary">
