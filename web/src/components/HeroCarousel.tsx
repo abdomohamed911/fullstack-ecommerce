@@ -64,7 +64,7 @@ export function HeroCarousel({ hero, catalogue = [] }: { hero: Product | null; c
           ),
           cta: t("Shop bags"),
           to: "/shelf/Bags",
-          slug: "waxed-canvas-rucksack",
+          slug: "waxed-canvas-tote",
           badge: t("Free repairs"),
           tone: "#e3d8cd",
         },
