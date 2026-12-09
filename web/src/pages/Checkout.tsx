@@ -19,7 +19,7 @@ interface CardDetails {
   cvc: string;
 }
 
-const demoCard: CardDetails = { name: "Demo Shopper", number: "4242 4242 4242 4242", expiry: "12/29", cvc: "123" };
+const testCard: CardDetails = { name: "A. Shopper", number: "4242 4242 4242 4242", expiry: "12/29", cvc: "123" };
 
 type Step = "address" | "payment" | "review";
 
@@ -48,7 +48,7 @@ export function Checkout() {
   const { t, locale, money } = useI18n();
   const [step, setStep] = useState<Step>("address");
   const [address, setAddress] = useState<ShippingAddress>(demoAddress);
-  const [card, setCard] = useState<CardDetails>(demoCard);
+  const [card, setCard] = useState<CardDetails>(testCard);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
