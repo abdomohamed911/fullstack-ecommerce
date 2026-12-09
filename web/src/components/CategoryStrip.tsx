@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { categoryName, useI18n } from "../i18n";
 import { BagIcon, MountainIcon, PanIcon, PenIcon } from "./icons";
 
 const SHELVES = [
@@ -9,12 +10,14 @@ const SHELVES = [
 ];
 
 export function CategoryStrip() {
+  const { t, locale } = useI18n();
+
   return (
     <section className="category-strip" aria-labelledby="shelves-title">
       <div className="section-head">
-        <h2 id="shelves-title">Shop by shelf</h2>
+        <h2 id="shelves-title">{t("Shop by shelf")}</h2>
         <Link className="section-link" to="/#shop">
-          All eighteen pieces
+          {t("All eighteen pieces")}
         </Link>
       </div>
       <ul className="shelf-grid">
@@ -24,8 +27,8 @@ export function CategoryStrip() {
               <span className="shelf-icon" aria-hidden="true">
                 <Icon />
               </span>
-              <span className="shelf-name">{name}</span>
-              <span className="shelf-blurb">{blurb}</span>
+              <span className="shelf-name">{categoryName(name, locale)}</span>
+              <span className="shelf-blurb">{t(blurb)}</span>
             </Link>
           </li>
         ))}

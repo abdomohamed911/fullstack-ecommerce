@@ -20,7 +20,7 @@ function product(overrides: Partial<Product> = {}): Product {
     price: 18,
     currency: "USD",
     category: "Kitchen",
-    brand: "Halden",
+    brand: "Ironmonger",
     stock: 40,
     rating: 0,
     imageUrl: "",

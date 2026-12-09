@@ -1,4 +1,4 @@
-# Full-stack e-commerce platform
+# Ironmonger: full-stack e-commerce platform
 
 A personal project. A storefront built end to end: React and TypeScript on the front, Express
 and MongoDB behind it, Redis in front of the catalogue reads, Docker Compose to bring the whole

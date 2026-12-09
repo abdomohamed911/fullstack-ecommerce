@@ -272,7 +272,7 @@ export function catalogueCombinations(): GeneratedProduct[] {
             price,
             currency: "USD",
             category: spec.category,
-            brand: "Halden",
+            brand: "Ironmonger",
             stock,
             rating,
             imageUrl: `https://images.example.com/halden/${slug}.jpg`,

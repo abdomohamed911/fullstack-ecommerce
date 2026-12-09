@@ -4,6 +4,7 @@ import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./context/AuthContext";
 import { useRevealAll } from "./hooks/useReveal";
+import { useI18n } from "./i18n";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
 import { Home } from "./pages/Home";
@@ -15,18 +16,32 @@ import { Wishlist } from "./pages/Wishlist";
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="notice">Checking your session…</p>;
+  const { t } = useI18n();
+  if (loading) return <p className="notice">{t("Checking your session…")}</p>;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   return <>{children}</>;
 }
 
+function NotFound() {
+  const { t } = useI18n();
+  return (
+    <section className="page-narrow">
+      <h1>{t("Page not found")}</h1>
+      <p className="notice">
+        {t("That address does not exist.")} <a href="./">{t("Back to the catalogue")}</a>.
+      </p>
+    </section>
+  );
+}
+
 export default function App() {
   useRevealAll();
+  const { t } = useI18n();
 
   return (
     <div className="app">
       <a className="skip-link" href="#main">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <SiteHeader />
       <main id="main">
@@ -52,17 +67,7 @@ export default function App() {
               </RequireAuth>
             }
           />
-          <Route
-            path="*"
-            element={
-              <section className="page-narrow">
-                <h1>Page not found</h1>
-                <p className="notice">
-                  That address does not exist. <a href="./">Back to the catalogue</a>.
-                </p>
-              </section>
-            }
-          />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <SiteFooter />

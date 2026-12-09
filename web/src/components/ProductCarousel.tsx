@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import type { Product } from "../api/client";
+import { useI18n } from "../i18n";
 import { ArrowIcon } from "./icons";
 import { ProductCard } from "./ProductCard";
 
@@ -11,8 +12,10 @@ interface Props {
   linkLabel?: string;
 }
 
-export function ProductCarousel({ title, items, href = "/#shop", linkLabel = "See all" }: Props) {
+export function ProductCarousel({ title, items, href = "/#shop", linkLabel }: Props) {
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const { t, dir } = useI18n();
+  const id = `rail-${title.replace(/\s+/g, "-").toLowerCase()}`;
 
   function scrollBy(direction: 1 | -1) {
     const track = trackRef.current;
@@ -23,18 +26,28 @@ export function ProductCarousel({ title, items, href = "/#shop", linkLabel = "Se
   if (items.length === 0) return null;
 
   return (
-    <section className="rail reveal" aria-labelledby={`rail-${title.replace(/\s+/g, "-").toLowerCase()}`}>
+    <section className="rail reveal" aria-labelledby={id}>
       <div className="section-head">
-        <h2 id={`rail-${title.replace(/\s+/g, "-").toLowerCase()}`}>{title}</h2>
+        <h2 id={id}>{t(title)}</h2>
         <div className="rail-actions">
           <Link className="section-link" to={href}>
-            {linkLabel}
+            {t(linkLabel ?? "See all")}
           </Link>
           <div className="rail-buttons">
-            <button type="button" className="rail-arrow" onClick={() => scrollBy(-1)} aria-label={`Scroll ${title} left`}>
+            <button
+              type="button"
+              className="rail-arrow"
+              onClick={() => scrollBy(dir === "rtl" ? 1 : -1)}
+              aria-label={t("Scroll {title} left", { title: t(title) })}
+            >
               <ArrowIcon direction="left" size={16} />
             </button>
-            <button type="button" className="rail-arrow" onClick={() => scrollBy(1)} aria-label={`Scroll ${title} right`}>
+            <button
+              type="button"
+              className="rail-arrow"
+              onClick={() => scrollBy(dir === "rtl" ? -1 : 1)}
+              aria-label={t("Scroll {title} right", { title: t(title) })}
+            >
               <ArrowIcon size={16} />
             </button>
           </div>

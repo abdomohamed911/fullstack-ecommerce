@@ -25,7 +25,7 @@ function buildCatalogue(): Product[] {
     price: item.price,
     currency: "USD",
     category: item.category,
-    brand: "Halden",
+    brand: "Ironmonger",
     stock: item.stock,
     rating: 0,
     imageUrl: "",

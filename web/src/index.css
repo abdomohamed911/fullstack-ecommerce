@@ -4208,3 +4208,147 @@ h3 {
     min-width: 44px;
   }
 }
+
+/* ---------- Ironmonger: wordmark, Arabic type and right-to-left ---------- */
+
+@font-face {
+  font-family: "Plex Arabic";
+  src: url("./fonts/plex-arabic-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plex Arabic";
+  src: url("./fonts/plex-arabic-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plex Arabic";
+  src: url("./fonts/plex-arabic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Ten characters against six, so the lockup tightens as the screen narrows. */
+header .masthead .wordmark {
+  font-size: 1.05rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  header .masthead .wordmark {
+    font-size: 0.92rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-width: 380px) {
+  header .masthead .wordmark {
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+html[lang="ar"] {
+  --serif: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
+  --sans: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+html[lang="ar"] body {
+  font-family: var(--sans);
+  line-height: 1.75;
+}
+
+/* Letter tracking breaks the joins in Arabic script. */
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] .wordmark,
+html[lang="ar"] .eyebrow,
+html[lang="ar"] .hero-title,
+html[lang="ar"] .hero-kicker,
+html[lang="ar"] .hero-offer-badge,
+html[lang="ar"] .deal-kicker,
+html[lang="ar"] .card-name,
+html[lang="ar"] .product-brand,
+html[lang="ar"] .section-note,
+html[lang="ar"] .promo-bar p,
+html[lang="ar"] .head-nav-link {
+  letter-spacing: 0;
+}
+
+html[lang="ar"] .hero-title {
+  line-height: 1.35;
+}
+
+html[dir="rtl"] body {
+  text-align: right;
+}
+
+html[dir="rtl"] .hero-slide-copy,
+html[dir="rtl"] .editorial-copy,
+html[dir="rtl"] .story-copy,
+html[dir="rtl"] .category-head,
+html[dir="rtl"] .listing-head,
+html[dir="rtl"] .section-head {
+  text-align: right;
+}
+
+/* Arrows point the way the shelf scrolls. */
+html[dir="rtl"] .hero-carousel .hero-arrow.is-left {
+  left: auto;
+  right: 16px;
+}
+
+html[dir="rtl"] .hero-carousel .hero-arrow.is-right {
+  right: auto;
+  left: 16px;
+}
+
+html[dir="rtl"] .rail-arrow svg,
+html[dir="rtl"] .hero-arrow svg,
+html[dir="rtl"] .deal-more svg {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .rail-track {
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0, #000 92%, transparent 100%);
+}
+
+html[dir="rtl"] .field input,
+html[dir="rtl"] .field select,
+html[dir="rtl"] .filter input,
+html[dir="rtl"] .filter select,
+html[dir="rtl"] .newsletter-row input,
+html[dir="rtl"] .postcode-form input,
+html[dir="rtl"] .cart-qty input,
+html[dir="rtl"] .qty-stepper input {
+  text-align: right;
+}
+
+html[dir="rtl"] .breadcrumb,
+html[dir="rtl"] .hero-cta-row,
+html[dir="rtl"] .trust-strip li,
+html[dir="rtl"] .footer-socials {
+  direction: rtl;
+}
+
+html[dir="rtl"] .summary-items li span:last-child,
+html[dir="rtl"] .order-items li span:last-child,
+html[dir="rtl"] .cart-line-total {
+  text-align: left;
+}
+
+html[dir="rtl"] .review-bars .review-bar {
+  direction: ltr;
+}
+
+html[dir="rtl"] .step-dot {
+  margin-inline-end: 0;
+  margin-inline-start: 8px;
+}

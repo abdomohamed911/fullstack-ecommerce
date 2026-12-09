@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatMoney, type Product } from "../api/client";
+import type { Product } from "../api/client";
+import { useI18n } from "../i18n";
 import { ArrowIcon } from "./icons";
 import { ItemArt } from "./ItemArt";
 
@@ -15,55 +16,58 @@ interface Slide {
   product?: Product;
 }
 
-const FALLBACK_SLIDES: Slide[] = [
-  {
-    kicker: "Winter shelf",
-    title: "Up to 30% off cast iron",
-    subline: "One-piece skillets, seasoned before they leave the bench.",
-    cta: "Shop the skillet",
-    to: "/product/no-4-cast-iron-skillet",
-    badge: "Save $16",
-    tone: "#e9dcc4",
-  },
-];
-
 export function HeroCarousel({ hero }: { hero: Product | null }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef<number | null>(null);
+  const { t, money } = useI18n();
 
   const slides: Slide[] = hero
     ? [
         {
-          kicker: "Winter shelf · bestseller",
-          title: "The pan you keep for twenty years",
-          subline: "Cast in one piece, seasoned with flaxseed oil, oven safe to 260°C. Free repairs for life.",
-          cta: "Shop the No. 4 skillet",
+          kicker: t("Winter shelf · bestseller"),
+          title: t("The pan you keep for twenty years"),
+          subline: t("Cast in one piece, seasoned with flaxseed oil, oven safe to 260°C. Free repairs for life."),
+          cta: t("Shop the No. 4 skillet"),
           to: `/product/${hero.slug}`,
-          badge: "Save 19%",
+          badge: t("Save 19%"),
           tone: "#e9dcc4",
           product: hero,
         },
         {
-          kicker: "New this month",
-          title: "Stoneware that holds the heat",
-          subline: "A pour-over set thrown in small batches, with a carafe that keeps coffee hot for the second cup.",
-          cta: "See the pour-over set",
+          kicker: t("New this month"),
+          title: t("Stoneware that holds the heat"),
+          subline: t(
+            "A pour-over set thrown in small batches, with a carafe that keeps coffee hot for the second cup.",
+          ),
+          cta: t("See the pour-over set"),
           to: "/product/stoneware-pour-over-set",
-          badge: "New in",
+          badge: t("New in"),
           tone: "#dfe3d6",
         },
         {
-          kicker: "Made to be mended",
-          title: "Waxed canvas, built for weather",
-          subline: "Bags and duffels in 18oz canvas with bridle leather straps. Repaired free, for as long as you own it.",
-          cta: "Shop bags",
+          kicker: t("Made to be mended"),
+          title: t("Waxed canvas, built for weather"),
+          subline: t(
+            "Bags and duffels in 18oz canvas with bridle leather straps. Repaired free, for as long as you own it.",
+          ),
+          cta: t("Shop bags"),
           to: "/?category=Bags#shop",
-          badge: "Free repairs",
+          badge: t("Free repairs"),
           tone: "#e3d8cd",
         },
       ]
-    : FALLBACK_SLIDES;
+    : [
+        {
+          kicker: t("Winter shelf"),
+          title: t("Up to 30% off cast iron"),
+          subline: t("One-piece skillets, seasoned before they leave the bench."),
+          cta: t("Shop the skillet"),
+          to: "/product/no-4-cast-iron-skillet",
+          badge: t("Save $16"),
+          tone: "#e9dcc4",
+        },
+      ];
 
   useEffect(() => {
     if (paused) return;
@@ -79,13 +83,13 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
     setIndex((current) => (current + step + slides.length) % slides.length);
   }
 
-  const slide = slides[index];
+  const slide = slides[index % slides.length];
 
   return (
     <section
       className="hero-carousel"
       aria-roledescription="carousel"
-      aria-label="Featured offers"
+      aria-label={t("Featured offers")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -101,7 +105,7 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
               {slide.cta}
             </Link>
             <Link className="btn btn-quiet btn-lg" to="/#shop">
-              Browse everything
+              {t("Browse everything")}
             </Link>
           </div>
           <p className="hero-offer-badge">{slide.badge}</p>
@@ -110,31 +114,31 @@ export function HeroCarousel({ hero }: { hero: Product | null }) {
           {slide.product?.art ? <ItemArt art={slide.product.art} /> : <ItemArt art="duffel" />}
           {slide.product ? (
             <p className="hero-art-price mono">
-              {formatMoney(slide.product.price, slide.product.currency)}
+              {money(slide.product.price)}
               {slide.product.compareAtPrice ? (
-                <span className="price-was">{formatMoney(slide.product.compareAtPrice, slide.product.currency)}</span>
+                <span className="price-was">{money(slide.product.compareAtPrice)}</span>
               ) : null}
             </p>
           ) : null}
         </div>
       </div>
 
-      <button type="button" className="hero-arrow is-left" onClick={() => go(-1)} aria-label="Previous slide">
+      <button type="button" className="hero-arrow is-left" onClick={() => go(-1)} aria-label={t("Previous slide")}>
         <ArrowIcon direction="left" />
       </button>
-      <button type="button" className="hero-arrow is-right" onClick={() => go(1)} aria-label="Next slide">
+      <button type="button" className="hero-arrow is-right" onClick={() => go(1)} aria-label={t("Next slide")}>
         <ArrowIcon />
       </button>
 
-      <div className="hero-dots" role="tablist" aria-label="Choose a slide">
+      <div className="hero-dots" role="tablist" aria-label={t("Choose a slide")}>
         {slides.map((entry, dotIndex) => (
           <button
-            key={entry.title}
+            key={entry.to}
             type="button"
             role="tab"
-            aria-selected={dotIndex === index}
-            aria-label={`Slide ${dotIndex + 1}: ${entry.kicker}`}
-            className={dotIndex === index ? "hero-dot is-on" : "hero-dot"}
+            aria-selected={dotIndex === index % slides.length}
+            aria-label={t("Slide {n}: {kicker}", { n: dotIndex + 1, kicker: entry.kicker })}
+            className={dotIndex === index % slides.length ? "hero-dot is-on" : "hero-dot"}
             onClick={() => setIndex(dotIndex)}
           />
         ))}

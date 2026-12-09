@@ -1,20 +1,15 @@
 import { Link } from "react-router-dom";
-import { formatMoney, type Product } from "../api/client";
+import type { Product } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+import { categoryName, colourName, itemText, useI18n } from "../i18n";
 import { HeartIcon, PlusIcon } from "./icons";
 import { ItemArt } from "./ItemArt";
-
-const BADGE_LABEL: Record<string, string> = {
-  bestseller: "Bestseller",
-  new: "New in",
-  sale: "On offer",
-  "low-stock": "Low stock",
-};
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const { has, toggle } = useWishlist();
+  const { t, locale, money } = useI18n();
   const saved = has(product._id);
   const soldOut = product.stock <= 0;
   const was = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice : null;
@@ -23,6 +18,18 @@ export function ProductCard({ product }: { product: Product }) {
   const rating = reviews.length
     ? Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10
     : product.rating;
+  const text = itemText(product.slug, locale, product);
+
+  const badgeLabel =
+    product.badge === "bestseller"
+      ? t("Bestseller")
+      : product.badge === "new"
+        ? t("New in")
+        : product.badge === "sale"
+          ? t("On offer")
+          : product.badge === "low-stock"
+            ? t("Low stock")
+            : product.badge;
 
   return (
     <article className="card">
@@ -31,12 +38,12 @@ export function ProductCard({ product }: { product: Product }) {
           {product.art ? <ItemArt art={product.art} /> : <img src={product.imageUrl} alt="" loading="lazy" />}
         </Link>
         {off ? <span className="card-flag card-flag-off mono">-{off}%</span> : null}
-        {product.badge ? <span className="card-flag card-flag-badge">{BADGE_LABEL[product.badge] ?? product.badge}</span> : null}
+        {product.badge ? <span className="card-flag card-flag-badge">{badgeLabel}</span> : null}
         <button
           type="button"
           className={saved ? "card-wish is-on" : "card-wish"}
           aria-pressed={saved}
-          aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`}
+          aria-label={saved ? t("Remove {name} from saved items", { name: text.name }) : t("Save {name}", { name: text.name })}
           onClick={() => toggle(product)}
         >
           <HeartIcon size={18} filled={saved} />
@@ -44,15 +51,20 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="card-body">
-        <p className="card-category">{product.category}</p>
+        <p className="card-category">{categoryName(product.category, locale)}</p>
         <h3 className="card-name">
-          <Link to={`/product/${product.slug}`}>{product.name}</Link>
+          <Link to={`/product/${product.slug}`}>{text.name}</Link>
         </h3>
 
         {product.colours && product.colours.length > 0 ? (
-          <p className="card-swatches" aria-label={`${product.colours.length} colours`}>
+          <p className="card-swatches" aria-label={t("{n} colours", { n: product.colours.length })}>
             {product.colours.slice(0, 4).map((colour) => (
-              <span key={colour.name} className="card-swatch" style={{ background: colour.hex }} title={colour.name} />
+              <span
+                key={colour.name}
+                className="card-swatch"
+                style={{ background: colour.hex }}
+                title={colourName(colour.name, locale)}
+              />
             ))}
           </p>
         ) : null}
@@ -69,21 +81,25 @@ export function ProductCard({ product }: { product: Product }) {
 
         <div className="card-buy">
           <p className="card-price mono">
-            {formatMoney(product.price, product.currency)}
-            {was ? <span className="price-was">{formatMoney(was, product.currency)}</span> : null}
+            {money(product.price)}
+            {was ? <span className="price-was">{money(was)}</span> : null}
           </p>
           <button
             type="button"
             className="card-quick"
             disabled={soldOut}
             onClick={() => add(product)}
-            aria-label={soldOut ? `${product.name} is sold out` : `Add ${product.name} to cart`}
+            aria-label={
+              soldOut
+                ? t("{name} is sold out", { name: text.name })
+                : t("Add {name} to cart", { name: text.name })
+            }
           >
             <PlusIcon />
           </button>
         </div>
         <p className="card-stock">
-          {soldOut ? "Sold out" : product.stock < 5 ? `Only ${product.stock} left` : "In stock"}
+          {soldOut ? t("Sold out") : product.stock < 5 ? t("Only {n} left", { n: product.stock }) : t("In stock")}
         </p>
       </div>
     </article>

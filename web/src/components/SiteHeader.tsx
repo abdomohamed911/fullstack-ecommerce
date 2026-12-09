@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { api, formatMoney, type Product } from "../api/client";
+import { api, type Product } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+import { categoryName, itemText, useI18n } from "../i18n";
 import { CartIcon, HeartIcon, SearchIcon, UserIcon } from "./icons";
 import { ItemArt } from "./ItemArt";
-
-const OFFERS = [
-  "Up to 30% off the winter shelf, ends Sunday",
-  "Free shipping on orders over $75",
-  "Free repairs for life on everything we make",
-];
 
 const CATEGORY_LINKS = [
   { name: "Kitchen", blurb: "Cast iron, carbon steel, stoneware" },
@@ -24,6 +19,7 @@ export function SiteHeader() {
   const { user, logout } = useAuth();
   const { count } = useCart();
   const { count: saved } = useWishlist();
+  const { t, locale, money } = useI18n();
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
   const [offer, setOffer] = useState(0);
@@ -31,8 +27,14 @@ export function SiteHeader() {
   const [featured, setFeatured] = useState<Product[]>([]);
   const megaRef = useRef<HTMLDivElement | null>(null);
 
+  const offers = [
+    t("Up to 30% off the winter shelf, ends Sunday"),
+    t("Free shipping on orders over $75"),
+    t("Free repairs for life on everything we make"),
+  ];
+
   useEffect(() => {
-    const timer = window.setInterval(() => setOffer((current) => (current + 1) % OFFERS.length), 6000);
+    const timer = window.setInterval(() => setOffer((current) => (current + 1) % 3), 6000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -62,13 +64,13 @@ export function SiteHeader() {
     <header className="shop-header">
       <div className="promo-bar">
         <p className="promo-offer" aria-live="polite">
-          {OFFERS[offer]}
+          {offers[offer % offers.length]}
         </p>
-        <p className="promo-ship">Free shipping over $75 · 30-day returns · Repairs for life</p>
+        <p className="promo-ship">{t("Free shipping over $75 · 30-day returns · Repairs for life")}</p>
       </div>
 
       <div className="masthead">
-        <nav className="head-nav" aria-label="Main">
+        <nav className="head-nav" aria-label={t("Main")}>
           <button
             type="button"
             className="head-nav-link nav-mega-toggle"
@@ -77,44 +79,44 @@ export function SiteHeader() {
             onClick={() => setMegaOpen((open) => !open)}
             onMouseEnter={() => setMegaOpen(true)}
           >
-            Shop
+            {t("Shop")}
             <span className="nav-caret" aria-hidden="true">
               ▾
             </span>
           </button>
           <NavLink className="head-nav-link" to="/?category=Kitchen#shop">
-            Kitchen
+            {categoryName("Kitchen", locale)}
           </NavLink>
           <NavLink className="head-nav-link" to="/?category=Desk#shop">
-            Desk
+            {categoryName("Desk", locale)}
           </NavLink>
           <NavLink className="head-nav-link" to="/?category=Bags#shop">
-            Bags
+            {categoryName("Bags", locale)}
           </NavLink>
           <NavLink className="head-nav-link" to="/?category=Outdoors#shop">
-            Outdoors
+            {categoryName("Outdoors", locale)}
           </NavLink>
           <Link className="head-nav-link head-nav-deal" to="/#deals">
-            Sale
+            {t("Sale")}
           </Link>
         </nav>
 
-        <Link className="wordmark" to="/" aria-label="Halden home">
-          HALDEN
+        <Link className="wordmark" to="/" aria-label={t("Ironmonger home")}>
+          IRONMONGER
         </Link>
 
         <form className="nav-search" role="search" onSubmit={submitSearch}>
           <label className="sr-only" htmlFor="site-search">
-            Search the shop
+            {t("Search the shop")}
           </label>
           <input
             id="site-search"
             type="search"
-            placeholder="Search skillets, knives, canvas…"
+            placeholder={t("Search skillets, knives, canvas…")}
             value={term}
             onChange={(event) => setTerm(event.target.value)}
           />
-          <button type="submit" className="nav-search-go" aria-label="Search">
+          <button type="submit" className="nav-search-go" aria-label={t("Search")}>
             <SearchIcon />
           </button>
         </form>
@@ -122,12 +124,12 @@ export function SiteHeader() {
         <div className="masthead-actions">
           <NavLink className="head-action" to="/wishlist">
             <HeartIcon filled={saved > 0} />
-            <span className="head-action-label">Saved</span>
+            <span className="head-action-label">{t("Saved")}</span>
             {saved > 0 ? <span className="head-badge">{saved}</span> : null}
           </NavLink>
           <NavLink className="head-action" to="/cart">
             <CartIcon />
-            <span className="head-action-label">Cart</span>
+            <span className="head-action-label">{t("Cart")}</span>
             {count > 0 ? <span className="head-badge">{count}</span> : null}
           </NavLink>
           {user ? (
@@ -137,62 +139,62 @@ export function SiteHeader() {
                 <span className="head-action-label">{user.name.split(" ")[0]}</span>
               </NavLink>
               <button type="button" className="head-signout" onClick={logout}>
-                Sign out
+                {t("Sign out")}
               </button>
             </div>
           ) : (
             <NavLink className="head-action" to="/login">
               <UserIcon />
-              <span className="head-action-label">Sign in</span>
+              <span className="head-action-label">{t("Sign in")}</span>
             </NavLink>
           )}
         </div>
       </div>
 
       <div className="mega-host" ref={megaRef}>
-          <div
-            id="mega-menu"
-            className={megaOpen ? "mega is-open" : "mega"}
-            onMouseLeave={() => setMegaOpen(false)}
-          >
-            <div className="mega-col">
-              <p className="mega-title">Shop by shelf</p>
-              <ul className="mega-list">
-                {CATEGORY_LINKS.map((entry) => (
-                  <li key={entry.name}>
-                    <Link to={`/?category=${entry.name}#shop`} onClick={() => setMegaOpen(false)}>
-                      <span className="mega-name">{entry.name}</span>
-                      <span className="mega-blurb">{entry.blurb}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="mega-col mega-featured">
-              <p className="mega-title">Moving fastest</p>
-              <ul className="mega-list">
-                {featured.map((item) => (
-                  <li key={item._id}>
-                    <Link to={`/product/${item.slug}`} onClick={() => setMegaOpen(false)}>
-                      <span className="mega-thumb" aria-hidden="true">
-                        {item.art ? <ItemArt art={item.art} /> : null}
-                      </span>
-                      <span className="mega-name">{item.name}</span>
-                      <span className="mega-blurb mono">{formatMoney(item.price, item.currency)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="mega-promo">
-              <p className="mega-promo-kicker">Winter shelf</p>
-              <p className="mega-promo-title">Up to 30% off</p>
-              <p className="mega-promo-copy">Cast iron, wool and canvas, while the batch lasts.</p>
-              <Link className="btn btn-primary" to="/#deals" onClick={() => setMegaOpen(false)}>
-                Shop the offers
-              </Link>
-            </div>
+        <div
+          id="mega-menu"
+          className={megaOpen ? "mega is-open" : "mega"}
+          onMouseLeave={() => setMegaOpen(false)}
+        >
+          <div className="mega-col">
+            <p className="mega-title">{t("Shop by shelf")}</p>
+            <ul className="mega-list">
+              {CATEGORY_LINKS.map((entry) => (
+                <li key={entry.name}>
+                  <Link to={`/?category=${entry.name}#shop`} onClick={() => setMegaOpen(false)}>
+                    <span className="mega-name">{categoryName(entry.name, locale)}</span>
+                    <span className="mega-blurb">{t(entry.blurb)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+          <div className="mega-col mega-featured">
+            <p className="mega-title">{t("Moving fastest")}</p>
+            <ul className="mega-list">
+              {featured.map((item) => (
+                <li key={item._id}>
+                  <Link to={`/product/${item.slug}`} onClick={() => setMegaOpen(false)}>
+                    <span className="mega-thumb" aria-hidden="true">
+                      {item.art ? <ItemArt art={item.art} /> : null}
+                    </span>
+                    <span className="mega-name">{itemText(item.slug, locale, item).name}</span>
+                    <span className="mega-blurb mono">{money(item.price)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mega-promo">
+            <p className="mega-promo-kicker">{t("Winter shelf")}</p>
+            <p className="mega-promo-title">{t("Up to 30% off")}</p>
+            <p className="mega-promo-copy">{t("Cast iron, wool and canvas, while the batch lasts.")}</p>
+            <Link className="btn btn-primary" to="/#deals" onClick={() => setMegaOpen(false)}>
+              {t("Shop the offers")}
+            </Link>
+          </div>
+        </div>
       </div>
     </header>
   );

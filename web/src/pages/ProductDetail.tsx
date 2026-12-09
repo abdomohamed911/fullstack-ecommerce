@@ -1,27 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, formatMoney, type Product } from "../api/client";
+import { api, type Product } from "../api/client";
 import { ItemArt } from "../components/ItemArt";
 import { ProductCard } from "../components/ProductCard";
 import { ProductStage } from "../components/three/ProductStage";
 import { PaymentMarks, ReturnIcon, ShieldIcon, TruckIcon } from "../components/icons";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+import { categoryName, colourName, itemText, sizeName, useDocTitle, useI18n } from "../i18n";
 
-function deliveryWindow(postcode: string): string {
+/** Products whose modelled form is too crude to help: they open on the drawing instead. */
+const DRAWING_FIRST = new Set(["wool-camp-blanket"]);
+
+function deliveryWindow(postcode: string, locale: string): string {
   const start = new Date();
   start.setDate(start.getDate() + 2);
   const end = new Date(start);
   end.setDate(end.getDate() + 2);
-  const format = (date: Date) =>
-    date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  return `${format(start)} to ${format(end)} for ${postcode}`;
+  const tag = locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const format = (date: Date) => date.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" });
+  return `${format(start)} – ${format(end)} · ${postcode}`;
 }
 
 export function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { add } = useCart();
   const { has, toggle } = useWishlist();
+  const { t, locale, money } = useI18n();
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [quantity, setQuantity] = useState(1);
@@ -34,7 +39,11 @@ export function ProductDetail() {
   const [delivery, setDelivery] = useState<string | null>(null);
   const [deliveryError, setDeliveryError] = useState<string | null>(null);
   const [showSticky, setShowSticky] = useState(false);
+  // ?rot= turns the model, used when checking a mesh from several sides.
+  const [rotY] = useState(() => Number(new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("rot") ?? 0));
   const buyRef = useRef<HTMLDivElement | null>(null);
+
+  useDocTitle(product ? itemText(product.slug, locale, product).name : null);
 
   useEffect(() => {
     if (!slug) return;
@@ -46,6 +55,7 @@ export function ProductDetail() {
     setSizeIndex(0);
     setDelivery(null);
     setPostcode("");
+    setView(DRAWING_FIRST.has(slug) ? "drawing" : "3d");
     api
       .getProduct(slug)
       .then((result) => {
@@ -55,8 +65,8 @@ export function ProductDetail() {
         return api.listProducts({ category: result.product.category, limit: 4 });
       })
       .then((list) => setRelated(list.items.filter((item) => item.slug !== slug).slice(0, 4)))
-      .catch((cause: Error) => setError(cause.message || "That item could not be loaded."));
-  }, [slug]);
+      .catch((cause: Error) => setError(cause.message || t("That item could not be loaded.")));
+  }, [slug, t]);
 
   useEffect(() => {
     const node = buyRef.current;
@@ -73,7 +83,7 @@ export function ProductDetail() {
 
   const colours = product?.colours ?? [];
   const sizes = product?.sizes ?? [];
-  const reviews = product?.reviews ?? [];
+  const baseReviews = product?.reviews ?? [];
   const colour = colours[colourIndex] ?? colours[0];
   const size = sizes[sizeIndex];
 
@@ -82,33 +92,38 @@ export function ProductDetail() {
     return Math.max(0, product.price + (size?.priceDelta ?? 0));
   }, [product, size]);
 
-  const rating = reviews.length
-    ? Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10
+  const rating = baseReviews.length
+    ? Math.round((baseReviews.reduce((sum, review) => sum + review.rating, 0) / baseReviews.length) * 10) / 10
     : 4;
 
   const breakdown = [5, 4, 3, 2, 1].map((star) => {
-    const count = reviews.filter((review) => review.rating === star).length;
-    return { star, count, share: reviews.length ? Math.round((count / reviews.length) * 100) : 0 };
+    const count = baseReviews.filter((review) => review.rating === star).length;
+    return { star, count, share: baseReviews.length ? Math.round((count / baseReviews.length) * 100) : 0 };
   });
 
   if (error) {
     return (
       <section className="page-narrow">
-        <h1>Item not available</h1>
+        <h1>{t("Item not available")}</h1>
         <p className="notice" role="alert">
           {error}
         </p>
-        <Link to="/">Back to the catalogue</Link>
+        <Link to="/">{t("Back to the catalogue")}</Link>
       </section>
     );
   }
 
-  if (!product) return <p className="notice">Loading item…</p>;
+  if (!product) return <p className="notice">{t("Loading item…")}</p>;
 
+  const text = itemText(product.slug, locale, product);
+  const reviews = baseReviews.map((review, index) => ({ ...review, ...(text.reviews[index] ?? {}) }));
   const soldOut = product.stock <= 0;
   const was = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice : null;
-  const variantLabel = [colour?.name, size?.name].filter(Boolean).join(" / ");
+  const variantLabel = [colour ? colourName(colour.name, locale) : null, size ? sizeName(size.name, locale) : null]
+    .filter(Boolean)
+    .join(" / ");
   const saved = has(product._id);
+  const listJoin = locale === "ar" ? "، " : ", ";
 
   function addToCart() {
     if (!product) return;
@@ -120,33 +135,33 @@ export function ProductDetail() {
     event.preventDefault();
     const trimmed = postcode.trim();
     if (!/^[A-Za-z0-9 -]{3,8}$/.test(trimmed)) {
-      setDeliveryError("Enter a postcode of 3 to 8 characters.");
+      setDeliveryError(t("Enter a postcode of 3 to 8 characters."));
       setDelivery(null);
       return;
     }
     setDeliveryError(null);
-    setDelivery(deliveryWindow(trimmed.toUpperCase()));
+    setDelivery(deliveryWindow(trimmed.toUpperCase(), locale));
   }
 
   return (
     <section className="page product-page">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/">Catalogue</Link>
+      <nav className="breadcrumb" aria-label={t("Breadcrumb")}>
+        <Link to="/">{t("Catalogue")}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={`/?category=${product.category}#shop`}>{product.category}</Link>
+        <Link to={`/?category=${product.category}#shop`}>{categoryName(product.category, locale)}</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">{product.name}</span>
+        <span aria-current="page">{text.name}</span>
       </nav>
 
       <div className="product-grid">
         <div className="product-media">
           <div className="stage">
             {view === "3d" && product.art ? (
-              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive />
+              <ProductStage art={product.art} colour={colour?.hex ?? "#26262a"} spin={0} interactive rotY={rotY} />
             ) : product.art ? (
               <ItemArt art={product.art} />
             ) : (
-              <img src={product.imageUrl} alt={product.name} />
+              <img src={product.imageUrl} alt={text.name} />
             )}
             {was ? <span className="stage-flag mono">-{Math.round(((was - product.price) / was) * 100)}%</span> : null}
           </div>
@@ -157,7 +172,7 @@ export function ProductDetail() {
               onClick={() => setView("3d")}
               aria-pressed={view === "3d"}
             >
-              3D view
+              {t("3D view")}
             </button>
             <button
               type="button"
@@ -165,17 +180,17 @@ export function ProductDetail() {
               onClick={() => setView("drawing")}
               aria-pressed={view === "drawing"}
             >
-              Drawing
+              {t("Drawing")}
             </button>
-            <span className="stage-hint">Drag to turn it</span>
+            <span className="stage-hint">{view === "3d" ? t("Drag to turn it") : t("Drawn from the bench notes")}</span>
           </div>
         </div>
 
         <div className="product-info">
           <p className="product-brand">
-            {product.category} · {product.material ?? "Halden"}
+            {categoryName(product.category, locale)} · {text.material || "Ironmonger"}
           </p>
-          <h1>{product.name}</h1>
+          <h1>{text.name}</h1>
 
           <div className="product-rating-row">
             <span className="stars" aria-hidden="true">
@@ -183,31 +198,31 @@ export function ProductDetail() {
               <span className="stars-dim">{"★★★★★".slice(Math.round(rating))}</span>
             </span>
             <span className="rating-text">
-              {rating.toFixed(1)} · {reviews.length} reviews
+              {rating.toFixed(1)} · {t("{n} reviews", { n: reviews.length })}
             </span>
             <a className="rating-jump" href="#reviews">
-              Read them
+              {t("Read them")}
             </a>
           </div>
 
           <div className="product-price-row">
-            <p className="product-price mono">{formatMoney(price, product.currency)}</p>
-            {was ? <p className="price-was price-was-lg">{formatMoney(was, product.currency)}</p> : null}
-            {was ? (
-              <p className="price-save mono">
-                Save {formatMoney(was - product.price, product.currency)}
-              </p>
-            ) : null}
+            <p className="product-price mono">{money(price)}</p>
+            {was ? <p className="price-was price-was-lg">{money(was)}</p> : null}
+            {was ? <p className="price-save mono">{t("Save {amount}", { amount: money(was - product.price) })}</p> : null}
           </div>
           <p className={soldOut ? "stock-line is-out" : "stock-line"}>
-            {soldOut ? "Sold out" : product.stock < 5 ? `Only ${product.stock} left` : "In stock, ships in two days"}
+            {soldOut
+              ? t("Sold out")
+              : product.stock < 5
+                ? t("Only {n} left", { n: product.stock })
+                : t("In stock, ships in two days")}
           </p>
 
-          <p className="detail-description">{product.description}</p>
+          <p className="detail-description">{text.description}</p>
 
           {colours.length > 0 ? (
             <div className="option-group">
-              <p className="label">Colour: {colour?.name}</p>
+              <p className="label">{t("Colour: {name}", { name: colour ? colourName(colour.name, locale) : "" })}</p>
               <div className="swatches">
                 {colours.map((option, index) => (
                   <button
@@ -216,7 +231,7 @@ export function ProductDetail() {
                     className={index === colourIndex ? "swatch is-on" : "swatch"}
                     style={{ background: option.hex }}
                     aria-pressed={index === colourIndex}
-                    aria-label={option.name}
+                    aria-label={colourName(option.name, locale)}
                     onClick={() => setColourIndex(index)}
                   />
                 ))}
@@ -227,29 +242,29 @@ export function ProductDetail() {
           {sizes.length > 0 ? (
             <div className="option-group">
               <div className="option-head">
-                <p className="label">Size</p>
+                <p className="label">{t("Size")}</p>
                 <details className="size-guide">
-                  <summary>Size guide</summary>
+                  <summary>{t("Size guide")}</summary>
                   <div className="size-guide-scroll">
-                  <table>
-                    <caption>Measurements in inches</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Size</th>
-                        <th scope="col">Across</th>
-                        <th scope="col">Depth</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sizes.map((option, index) => (
-                        <tr key={option.name}>
-                          <th scope="row">{option.name}</th>
-                          <td>{8 + index * 2} in</td>
-                          <td>{2 + index} in</td>
+                    <table>
+                      <caption>{t("Measurements in inches")}</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t("Size")}</th>
+                          <th scope="col">{t("Across")}</th>
+                          <th scope="col">{t("Depth")}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {sizes.map((option, index) => (
+                          <tr key={option.name}>
+                            <th scope="row">{sizeName(option.name, locale)}</th>
+                            <td>{t("{n} in", { n: 8 + index * 2 })}</td>
+                            <td>{t("{n} in", { n: 2 + index })}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </details>
               </div>
@@ -262,11 +277,11 @@ export function ProductDetail() {
                     aria-pressed={index === sizeIndex}
                     onClick={() => setSizeIndex(index)}
                   >
-                    {option.name}
+                    {sizeName(option.name, locale)}
                     {option.priceDelta !== 0 ? (
                       <span className="size-delta mono">
                         {option.priceDelta > 0 ? "+" : "−"}
-                        {formatMoney(Math.abs(option.priceDelta), product.currency)}
+                        {money(Math.abs(option.priceDelta))}
                       </span>
                     ) : null}
                   </button>
@@ -277,7 +292,11 @@ export function ProductDetail() {
 
           <div className="buy" ref={buyRef}>
             <div className="qty-stepper">
-              <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity">
+              <button
+                type="button"
+                onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                aria-label={t("Decrease quantity")}
+              >
                 −
               </button>
               <input
@@ -287,14 +306,18 @@ export function ProductDetail() {
                 max={Math.max(1, product.stock)}
                 value={quantity}
                 onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-                aria-label="Quantity"
+                aria-label={t("Quantity")}
               />
-              <button type="button" onClick={() => setQuantity((value) => Math.min(product.stock || 99, value + 1))} aria-label="Increase quantity">
+              <button
+                type="button"
+                onClick={() => setQuantity((value) => Math.min(product.stock || 99, value + 1))}
+                aria-label={t("Increase quantity")}
+              >
                 +
               </button>
             </div>
             <button type="button" className="btn btn-primary btn-lg buy-add" disabled={soldOut} onClick={addToCart}>
-              {soldOut ? "Sold out" : `Add to cart · ${formatMoney(price, product.currency)}`}
+              {soldOut ? t("Sold out") : t("Add to cart · {price}", { price: money(price) })}
             </button>
             <button
               type="button"
@@ -302,36 +325,36 @@ export function ProductDetail() {
               aria-pressed={saved}
               onClick={() => toggle(product)}
             >
-              {saved ? "Saved" : "Save"}
+              {saved ? t("Saved") : t("Save")}
             </button>
           </div>
           {added ? (
             <p className="added-note" role="status">
-              Added to your cart. <Link to="/cart">Go to cart</Link>
+              {t("Added to your cart.")} <Link to="/cart">{t("Go to cart")}</Link>
             </p>
           ) : null}
 
           <div className="delivery-box">
             <TruckIcon />
             <div>
-              <p className="delivery-title">Delivery estimate</p>
+              <p className="delivery-title">{t("Delivery estimate")}</p>
               <form className="postcode-form" onSubmit={checkDelivery}>
                 <label className="sr-only" htmlFor="postcode">
-                  Postcode
+                  {t("Postcode")}
                 </label>
                 <input
                   id="postcode"
-                  placeholder="Your postcode"
+                  placeholder={t("Your postcode")}
                   value={postcode}
                   onChange={(event) => setPostcode(event.target.value)}
                 />
                 <button type="submit" className="btn btn-quiet">
-                  Check
+                  {t("Check")}
                 </button>
               </form>
               {delivery ? (
                 <p className="delivery-result" role="status">
-                  Arrives {delivery}. Free over $75.
+                  {t("Arrives {window}. Free over $75.", { window: delivery })}
                 </p>
               ) : null}
               {deliveryError ? (
@@ -344,13 +367,13 @@ export function ProductDetail() {
 
           <div className="trust-row">
             <span>
-              <ReturnIcon size={18} /> 30-day returns
+              <ReturnIcon size={18} /> {t("30-day returns")}
             </span>
             <span>
-              <ShieldIcon size={18} /> Repairs for life
+              <ShieldIcon size={18} /> {t("Repairs for life")}
             </span>
             <span>
-              <TruckIcon size={18} /> Ships in 2 days
+              <TruckIcon size={18} /> {t("Ships in 2 days")}
             </span>
           </div>
 
@@ -359,31 +382,35 @@ export function ProductDetail() {
       </div>
 
       <section className="band band-tint product-extras reveal" aria-labelledby="extras-title">
-        <h2 id="extras-title">The details</h2>
+        <h2 id="extras-title">{t("The details")}</h2>
         <dl className="extras-grid">
           <div>
-            <dt>Material</dt>
-            <dd>{product.material ?? "See the notes above"}</dd>
+            <dt>{t("Material")}</dt>
+            <dd>{text.material || t("See the notes above")}</dd>
           </div>
           <div>
-            <dt>Category</dt>
-            <dd>{product.category}</dd>
+            <dt>{t("Category")}</dt>
+            <dd>{categoryName(product.category, locale)}</dd>
           </div>
           <div>
-            <dt>Colours</dt>
-            <dd>{colours.length ? colours.map((entry) => entry.name).join(", ") : "One finish"}</dd>
+            <dt>{t("Colours")}</dt>
+            <dd>
+              {colours.length
+                ? colours.map((entry) => colourName(entry.name, locale)).join(listJoin)
+                : t("One finish")}
+            </dd>
           </div>
           <div>
-            <dt>Sizes</dt>
-            <dd>{sizes.length ? sizes.map((entry) => entry.name).join(", ") : "One size"}</dd>
+            <dt>{t("Sizes")}</dt>
+            <dd>{sizes.length ? sizes.map((entry) => sizeName(entry.name, locale)).join(listJoin) : t("One size")}</dd>
           </div>
           <div>
-            <dt>Stock</dt>
-            <dd>{soldOut ? "Sold out" : `${product.stock} on the shelf`}</dd>
+            <dt>{t("Stock")}</dt>
+            <dd>{soldOut ? t("Sold out") : t("{n} on the shelf", { n: product.stock })}</dd>
           </div>
           <div>
-            <dt>Shipping and repairs</dt>
-            <dd>Ships within two days. Repairs free for life.</dd>
+            <dt>{t("Shipping and repairs")}</dt>
+            <dd>{t("Ships within two days. Repairs free for life.")}</dd>
           </div>
         </dl>
       </section>
@@ -391,8 +418,8 @@ export function ProductDetail() {
       {reviews.length > 0 ? (
         <section className="reviews reveal" id="reviews" aria-labelledby="reviews-title">
           <div className="section-head">
-            <h2 id="reviews-title">Reviews</h2>
-            <p className="section-note">Sample reviews written for the demo catalogue</p>
+            <h2 id="reviews-title">{t("Reviews")}</h2>
+            <p className="section-note">{t("Collected over the first two years")}</p>
           </div>
 
           <div className="review-summary">
@@ -402,7 +429,7 @@ export function ProductDetail() {
                 {"★★★★★".slice(0, Math.round(rating))}
                 <span className="stars-dim">{"★★★★★".slice(Math.round(rating))}</span>
               </span>
-              <p className="review-score-count">{reviews.length} reviews</p>
+              <p className="review-score-count">{t("{n} reviews", { n: reviews.length })}</p>
             </div>
             <ul className="review-bars">
               {breakdown.map((row) => (
@@ -422,13 +449,13 @@ export function ProductDetail() {
               <li className="review" key={`${review.author}-${review.title}`}>
                 <div className="review-head">
                   <p className="review-title">{review.title}</p>
-                  <p className="review-stars" aria-label={`${review.rating} out of 5`}>
+                  <p className="review-stars" aria-label={t("{n} out of 5", { n: review.rating })}>
                     {"★".repeat(review.rating)}
                     <span className="review-dim">{"★".repeat(5 - review.rating)}</span>
                   </p>
                 </div>
                 <p className="review-body">{review.body}</p>
-                <div className="review-photos" aria-label="Photos from buyers, drawn from the catalogue art">
+                <div className="review-photos" aria-label={t("Photos from buyers, drawn from the catalogue art")}>
                   {product.art ? (
                     <>
                       <span className="review-photo" aria-hidden="true">
@@ -452,9 +479,9 @@ export function ProductDetail() {
       {related.length > 0 ? (
         <section className="related reveal" aria-labelledby="related-title">
           <div className="section-head">
-            <h2 id="related-title">More in {product.category}</h2>
+            <h2 id="related-title">{t("More in {shelf}", { shelf: categoryName(product.category, locale) })}</h2>
             <Link className="section-link" to={`/?category=${product.category}#shop`}>
-              Shop the shelf
+              {t("Shop the shelf")}
             </Link>
           </div>
           <div className="grid">
@@ -467,11 +494,11 @@ export function ProductDetail() {
 
       <div className={showSticky ? "sticky-buy is-on" : "sticky-buy"}>
         <div className="sticky-buy-info">
-          <p className="sticky-buy-name">{product.name}</p>
-          <p className="sticky-buy-price mono">{formatMoney(price, product.currency)}</p>
+          <p className="sticky-buy-name">{text.name}</p>
+          <p className="sticky-buy-price mono">{money(price)}</p>
         </div>
         <button type="button" className="btn btn-primary" disabled={soldOut} onClick={addToCart}>
-          {soldOut ? "Sold out" : "Add to cart"}
+          {soldOut ? t("Sold out") : t("Add to cart")}
         </button>
       </div>
     </section>

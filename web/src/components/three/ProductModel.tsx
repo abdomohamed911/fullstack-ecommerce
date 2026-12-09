@@ -18,12 +18,21 @@ function Surface({
   color,
   metalness = 0.08,
   roughness = 0.72,
+  envMapIntensity = 1.6,
 }: {
   color: string;
   metalness?: number;
   roughness?: number;
+  envMapIntensity?: number;
 }) {
-  return <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} />;
+  return (
+    <meshStandardMaterial
+      color={color}
+      metalness={metalness}
+      roughness={roughness}
+      envMapIntensity={envMapIntensity}
+    />
+  );
 }
 
 /** A closed 2D outline from a list of points, with optional holes. */
@@ -78,6 +87,7 @@ function Slab({
   colour,
   metalness,
   roughness,
+  envMapIntensity,
   position,
   rotation,
 }: {
@@ -87,6 +97,7 @@ function Slab({
   colour: string;
   metalness?: number;
   roughness?: number;
+  envMapIntensity?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
 }) {
@@ -105,7 +116,7 @@ function Slab({
           },
         ]}
       />
-      <Surface color={colour} metalness={metalness} roughness={roughness} />
+      <Surface color={colour} metalness={metalness} roughness={roughness} envMapIntensity={envMapIntensity} />
     </mesh>
   );
 }
@@ -189,41 +200,46 @@ function Knife({ colour }: { colour: string }) {
   );
   return (
     <group rotation={[0.14, -0.12, 0.05]} scale={0.72} position={[0.2, 0.02, 0]}>
-      {/* Blade: steel, high metalness, low roughness, so the environment map shows on it. */}
-      <Slab shape={blade} depth={0.032} bevel={0.01} colour={STEEL} metalness={1} roughness={0.16} />
-      {/* Bolster: the steel block the handle meets, so nothing floats. */}
-      <mesh castShadow position={[0.045, 0.0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.168, 0.168, 0.13, 32]} />
-        <Surface color="#b9c0c5" metalness={1} roughness={0.22} />
+      {/* Blade: steel at a metalness the environment can actually light. */}
+      <Slab shape={blade} depth={0.03} bevel={0.009} colour={STEEL} metalness={0.86} roughness={0.3} />
+      {/* Bolster: a steel collar spanning the handle thickness, so nothing floats. */}
+      <mesh castShadow position={[0.045, 0.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.163, 0.163, 0.19, 32]} />
+        <Surface color="#c2c9ce" metalness={0.86} roughness={0.3} />
       </mesh>
-      {/* Tang runs into the handle, visible as a bright line between the scales. */}
+      {/* Tang: a bright steel core the two scales sit either side of. */}
       <Slab
         shape={handle}
-        depth={0.022}
+        depth={0.03}
         bevel={0.004}
-        colour="#c3cacf"
-        metalness={1}
-        roughness={0.25}
+        colour="#c9d0d5"
+        metalness={0.84}
+        roughness={0.32}
         position={[0, 0, 0]}
       />
-      {/* Two handle scales, one each side, leaving the tang line between them. */}
-      {[0.055, -0.055].map((z) => (
+      {/* Two scale halves, each with real thickness and rounded long edges. */}
+      {[0.072, -0.072].map((z) => (
         <Slab
           key={z}
           shape={scale}
-          depth={0.055}
-          bevel={0.014}
+          depth={0.062}
+          bevel={0.022}
           colour={colour}
-          metalness={0.04}
-          roughness={0.72}
+          metalness={0.05}
+          roughness={0.62}
           position={[0, 0, z]}
         />
       ))}
+      {/* Rounded butt cap, so the handle ends in a curve rather than a cut edge. */}
+      <mesh castShadow position={[0.858, 0, 0]} scale={[0.55, 1, 1.5]}>
+        <sphereGeometry args={[0.062, 24, 24]} />
+        <Surface color={colour} metalness={0.05} roughness={0.62} />
+      </mesh>
       {/* Three pins through the scales. */}
       {[0.2, 0.45, 0.7].map((x) => (
         <mesh key={x} castShadow position={[x, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.019, 0.019, 0.2, 20]} />
-          <Surface color="#d3d9dd" metalness={1} roughness={0.2} />
+          <cylinderGeometry args={[0.019, 0.019, 0.235, 20]} />
+          <Surface color="#d7dde1" metalness={0.86} roughness={0.28} />
         </mesh>
       ))}
     </group>
@@ -372,29 +388,28 @@ function Mug({ colour }: { colour: string }) {
 }
 
 function Towels({ colour }: { colour: string }) {
+  // A folded stack: each towel rolls over at the front, with a woven hem band
+  // and a fringe, so the layers read as cloth rather than slabs.
+  const panel = useMemo(() => roundedRect(1.26, 0.66, 0.06), []);
   return (
-    <group rotation={[-0.34, 0.34, 0]} scale={1.05}>
-      {[0, 1].map((layer) => (
-        <group key={layer} position={[0, -0.12 + layer * 0.115, 0]} rotation={[0, layer * 0.06, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[1.28, 0.12, 0.66]} />
-            <Surface color={colour} roughness={0.97} />
+    <group rotation={[-0.42, 0.3, 0]} scale={1.08}>
+      {[0, 1, 2].map((layer) => (
+        <group key={layer} position={[0, -0.18 + layer * 0.1, 0]} rotation={[0, layer * 0.05 - 0.02, 0]}>
+          <Slab shape={panel} depth={0.085} bevel={0.035} colour={colour} roughness={0.98} position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+          {/* Rounded fold at the front edge. */}
+          <mesh castShadow position={[0, 0, 0.32]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.043, 0.043, 1.24, 20]} />
+            <Surface color={colour} roughness={0.98} />
           </mesh>
-          {/* Folded-over front edge and woven bands. */}
-          <mesh position={[0, 0.0, 0.3]} rotation={[0.25, 0, 0]}>
-            <boxGeometry args={[1.26, 0.13, 0.1]} />
-            <Surface color={colour} roughness={0.97} />
+          {/* Hem band just behind the fold. */}
+          <mesh position={[0, 0.046, 0.2]}>
+            <boxGeometry args={[1.24, 0.012, 0.07]} />
+            <Surface color={LINEN} roughness={0.95} />
           </mesh>
-          {[-0.4, 0.4].map((x) => (
-            <mesh key={x} position={[x, 0.058, 0]}>
-              <boxGeometry args={[0.07, 0.012, 0.66]} />
-              <Surface color={LINEN} roughness={0.95} />
-            </mesh>
-          ))}
-          {Array.from({ length: 9 }).map((_, i) => (
-            <mesh key={i} position={[-0.52 + i * 0.13, -0.02, 0.35]}>
-              <boxGeometry args={[0.018, 0.08, 0.06]} />
-              <Surface color={colour} roughness={0.97} />
+          {Array.from({ length: 11 }).map((_, i) => (
+            <mesh key={i} position={[-0.56 + i * 0.112, -0.004, 0.355]}>
+              <boxGeometry args={[0.016, 0.07, 0.05]} />
+              <Surface color={colour} roughness={0.98} />
             </mesh>
           ))}
         </group>
@@ -690,26 +705,48 @@ function Duffel({ colour }: { colour: string }) {
 }
 
 function Blanket({ colour }: { colour: string }) {
+  // Three folded layers with staggered edges, the top one rolling over the
+  // front, a piece hanging down over the edge, a woven band and a fringe.
+  const panel = useMemo(() => roundedRect(1.42, 0.98, 0.07), []);
   return (
-    <group rotation={[-0.32, 0.3, 0.02]} scale={1.05}>
+    <group rotation={[-0.34, 0.3, 0]} scale={0.86}>
       {[0, 1, 2].map((layer) => (
-        <group key={layer} position={[0, -0.2 + layer * 0.13, 0]} rotation={[0, layer * 0.04, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[1.42, 0.12, 1.0]} />
-            <Surface color={colour} roughness={0.97} />
-          </mesh>
-          {[-0.34, 0.34].map((x) => (
-            <mesh key={x} position={[x, 0.062, 0]}>
-              <boxGeometry args={[0.1, 0.01, 1.0]} />
-              <Surface color={LINEN} roughness={0.95} />
-            </mesh>
-          ))}
-        </group>
+        <Slab
+          key={layer}
+          shape={panel}
+          depth={0.09}
+          bevel={0.045}
+          colour={colour}
+          roughness={0.98}
+          position={[0, -0.26 + layer * 0.12, layer * 0.015]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        />
       ))}
-      {Array.from({ length: 10 }).map((_, i) => (
-        <mesh key={i} position={[-0.58 + i * 0.13, -0.14, 0.54]}>
-          <boxGeometry args={[0.02, 0.16, 0.05]} />
-          <Surface color={colour} roughness={0.97} />
+      {/* Top layer rolling over the front edge. */}
+      <mesh castShadow position={[0, 0.0, 0.49]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.052, 0.052, 1.4, 22]} />
+        <Surface color={colour} roughness={0.98} />
+      </mesh>
+      {/* A folded end hanging down over the edge. */}
+      <mesh castShadow position={[0.3, -0.1, 0.52]} rotation={[0.18, 0, 0.05]}>
+        <boxGeometry args={[0.74, 0.3, 0.07]} />
+        <Surface color={colour} roughness={0.98} />
+      </mesh>
+      {/* Woven edge band on the top fold. */}
+      <mesh position={[0, 0.02, 0.42]}>
+        <boxGeometry args={[1.4, 0.014, 0.1]} />
+        <Surface color={LINEN} roughness={0.95} />
+      </mesh>
+      {[-0.36, 0.36].map((x) => (
+        <mesh key={x} position={[x, 0.01, 0]}>
+          <boxGeometry args={[0.085, 0.012, 0.96]} />
+          <Surface color={LINEN} roughness={0.95} />
+        </mesh>
+      ))}
+      {Array.from({ length: 12 }).map((_, i) => (
+        <mesh key={i} position={[-0.6 + i * 0.11, -0.05, 0.56]}>
+          <boxGeometry args={[0.017, 0.09, 0.05]} />
+          <Surface color={colour} roughness={0.98} />
         </mesh>
       ))}
     </group>

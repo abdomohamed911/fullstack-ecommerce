@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, formatMoney, type Order, type ShippingAddress } from "../api/client";
+import { api, type Order, type ShippingAddress } from "../api/client";
 import { useCart } from "../context/CartContext";
+import { itemName, useDocTitle, useI18n } from "../i18n";
 
 /** Test values only: the demo is public and has no server, so nothing real should be typed here. */
 const demoAddress: ShippingAddress = {
@@ -44,33 +45,43 @@ function formatExpiry(value: string): string {
 export function Checkout() {
   const { lines, total, clear, keyFor } = useCart();
   const navigate = useNavigate();
+  const { t, locale, money } = useI18n();
   const [step, setStep] = useState<Step>("address");
   const [address, setAddress] = useState<ShippingAddress>(demoAddress);
   const [card, setCard] = useState<CardDetails>(demoCard);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
+  useDocTitle("Checkout");
 
   const stepIndex = steps.findIndex((entry) => entry.id === step);
 
   if (order) {
     return (
       <section className="page-narrow">
-        <p className="eyebrow">Order confirmed</p>
-        <h1>Thank you</h1>
+        <p className="eyebrow">{t("Order confirmed")}</p>
+        <h1>{t("Thank you")}</h1>
         <p className="notice">
-          Order <span className="mono">{order.id}</span> for {formatMoney(order.total, order.currency)} is{" "}
-          {order.status}. A receipt would go to the address on the account.
+          {t("Order {id} for {total} is {status}. A receipt would go to the address on the account.", {
+            id: order.id,
+            total: money(order.total),
+            status: order.status,
+          })}
         </p>
         <p className="notice">
-          Shipping to {address.line1}, {address.city}, {address.country} {address.postalCode}.
+          {t("Shipping to {line1}, {city}, {country} {postalCode}.", {
+            line1: address.line1,
+            city: address.city,
+            country: address.country,
+            postalCode: address.postalCode,
+          })}
         </p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/orders">
-            See your orders
+            {t("See your orders")}
           </Link>
           <Link className="btn btn-quiet" to="/">
-            Keep shopping
+            {t("Keep shopping")}
           </Link>
         </div>
       </section>
@@ -80,9 +91,9 @@ export function Checkout() {
   if (lines.length === 0) {
     return (
       <section className="page-narrow">
-        <h1>Checkout</h1>
-        <p className="notice">There is nothing to check out.</p>
-        <Link to="/">Browse the catalogue</Link>
+        <h1>{t("Checkout")}</h1>
+        <p className="notice">{t("There is nothing to check out.")}</p>
+        <Link to="/">{t("Browse the catalogue")}</Link>
       </section>
     );
   }
@@ -108,11 +119,11 @@ export function Checkout() {
   function goNext() {
     setError(null);
     if (step === "address" && !addressComplete()) {
-      setError("Fill in the street address, city, country and postal code before continuing.");
+      setError(t("Fill in the street address, city, country and postal code before continuing."));
       return;
     }
     if (step === "payment" && !cardComplete()) {
-      setError("Check the card details: name, 13 to 19 digits, MM/YY expiry and a 3 or 4 digit code.");
+      setError(t("Check the card details: name, 13 to 19 digits, MM/YY expiry and a 3 or 4 digit code."));
       return;
     }
     const next = steps[stepIndex + 1];
@@ -137,7 +148,7 @@ export function Checkout() {
       setOrder(result.order);
       clear();
     } catch (cause) {
-      setError((cause as Error).message || "The order could not be placed.");
+      setError((cause as Error).message || t("The order could not be placed."));
     } finally {
       setPlacing(false);
     }
@@ -145,10 +156,11 @@ export function Checkout() {
 
   return (
     <section className="page">
-      <h1>Checkout</h1>
+      <h1>{t("Checkout")}</h1>
       <p className="form-note" role="note">
-        No payment is taken and nothing ships. The card and address below are test values, so please do
-        not enter real ones.
+        {t(
+          "No payment is taken and nothing ships. The card and address below are test values, so please do not enter real ones.",
+        )}
       </p>
 
       <ol className="steps">
@@ -158,7 +170,7 @@ export function Checkout() {
             className={index === stepIndex ? "step is-current" : index < stepIndex ? "step is-done" : "step"}
           >
             <span className="step-dot">{index < stepIndex ? "✓" : index + 1}</span>
-            <span>{entry.label}</span>
+            <span>{t(entry.label)}</span>
           </li>
         ))}
       </ol>
@@ -167,10 +179,10 @@ export function Checkout() {
         <div className="form">
           {step === "address" ? (
             <fieldset className="fieldset">
-              <legend>Delivery address (test values)</legend>
+              <legend>{t("Delivery address (test values)")}</legend>
               <div className="field">
                 <label className="label" htmlFor="line1">
-                  Street address
+                  {t("Street address")}
                 </label>
                 <input
                   id="line1"
@@ -182,7 +194,7 @@ export function Checkout() {
               </div>
               <div className="field">
                 <label className="label" htmlFor="city">
-                  City
+                  {t("City")}
                 </label>
                 <input
                   id="city"
@@ -195,7 +207,7 @@ export function Checkout() {
               <div className="field-row">
                 <div className="field">
                   <label className="label" htmlFor="country">
-                    Country
+                    {t("Country")}
                   </label>
                   <input
                     id="country"
@@ -207,7 +219,7 @@ export function Checkout() {
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="postalCode">
-                    Postal code
+                    {t("Postal code")}
                   </label>
                   <input
                     id="postalCode"
@@ -223,10 +235,10 @@ export function Checkout() {
 
           {step === "payment" ? (
             <fieldset className="fieldset">
-              <legend>Card (test number)</legend>
+              <legend>{t("Card (test number)")}</legend>
               <div className="field">
                 <label className="label" htmlFor="cardName">
-                  Name on card
+                  {t("Name on card")}
                 </label>
                 <input
                   id="cardName"
@@ -237,7 +249,7 @@ export function Checkout() {
               </div>
               <div className="field">
                 <label className="label" htmlFor="cardNumber">
-                  Card number
+                  {t("Card number")}
                 </label>
                 <input
                   id="cardNumber"
@@ -251,7 +263,7 @@ export function Checkout() {
               <div className="field-row">
                 <div className="field">
                   <label className="label" htmlFor="cardExpiry">
-                    Expiry
+                    {t("Expiry")}
                   </label>
                   <input
                     id="cardExpiry"
@@ -264,7 +276,7 @@ export function Checkout() {
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="cardCvc">
-                    Security code
+                    {t("Security code")}
                   </label>
                   <input
                     id="cardCvc"
@@ -277,19 +289,19 @@ export function Checkout() {
                 </div>
               </div>
               <p className="form-note">
-                Payment is simulated. 4242 4242 4242 4242 is Stripe's published test number: nothing is
-                charged, the details stay in this page, and only the last four digits appear on the review
-                step. Do not enter a real card.
+                {t(
+                  "Payment is simulated. 4242 4242 4242 4242 is Stripe's published test number: nothing is charged, the details stay in this page, and only the last four digits appear on the review step.",
+                )}
               </p>
             </fieldset>
           ) : null}
 
           {step === "review" ? (
             <div className="review-panel">
-              <h2 className="summary-title">Check the details</h2>
+              <h2 className="summary-title">{t("Check the details")}</h2>
               <dl className="review-list">
                 <div>
-                  <dt>Ship to</dt>
+                  <dt>{t("Ship to")}</dt>
                   <dd>
                     {address.line1}
                     <br />
@@ -299,18 +311,16 @@ export function Checkout() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Card</dt>
-                  <dd className="mono">
-                    {card.name} ending {digitsOnly(card.number).slice(-4)}
-                  </dd>
+                  <dt>{t("Card")}</dt>
+                  <dd className="mono">{t("{name} ending {last4}", { name: card.name, last4: digitsOnly(card.number).slice(-4) })}</dd>
                 </div>
                 <div>
-                  <dt>Items</dt>
+                  <dt>{t("Items")}</dt>
                   <dd>{lines.reduce((sum, line) => sum + line.quantity, 0)}</dd>
                 </div>
               </dl>
               <button type="button" className="btn btn-quiet" onClick={() => setStep("address")}>
-                Edit address
+                {t("Edit address")}
               </button>
             </div>
           ) : null}
@@ -324,35 +334,35 @@ export function Checkout() {
           <div className="buy">
             {step === "review" ? (
               <button type="button" className="btn btn-primary" disabled={placing} onClick={placeOrder}>
-                {placing ? "Placing order…" : `Place order · ${formatMoney(total)}`}
+                {placing ? t("Placing order…") : t("Place order · {total}", { total: money(total) })}
               </button>
             ) : (
               <button type="button" className="btn btn-primary" onClick={goNext}>
-                Continue to {steps[stepIndex + 1]?.label.toLowerCase()}
+                {t("Continue to {step}", { step: t(steps[stepIndex + 1]?.label ?? "").toLowerCase() })}
               </button>
             )}
             <button type="button" className="btn btn-quiet" onClick={goBack}>
-              {stepIndex === 0 ? "Back to cart" : "Back"}
+              {stepIndex === 0 ? t("Back to cart") : t("Back")}
             </button>
           </div>
         </div>
 
-        <aside className="summary" aria-label="Order summary">
-          <h2 className="summary-title">Order summary</h2>
+        <aside className="summary" aria-label={t("Order summary")}>
+          <h2 className="summary-title">{t("Order summary")}</h2>
           <ul className="summary-items">
             {lines.map((line) => (
               <li key={keyFor(line)}>
                 <span>
-                  {line.name}
+                  {itemName(line.slug, locale, line.name)}
                   {line.variant ? <span className="summary-variant"> · {line.variant}</span> : null} × {line.quantity}
                 </span>
-                <span className="mono">{formatMoney(line.unitPrice * line.quantity)}</span>
+                <span className="mono">{money(line.unitPrice * line.quantity)}</span>
               </li>
             ))}
           </ul>
           <p className="summary-total">
-            <span>Total</span>
-            <span className="mono">{formatMoney(total)}</span>
+            <span>{t("Total")}</span>
+            <span className="mono">{money(total)}</span>
           </p>
         </aside>
       </div>

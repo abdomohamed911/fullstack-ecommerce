@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatMoney, type Product } from "../api/client";
+import type { Product } from "../api/client";
+import { itemText, useI18n } from "../i18n";
 import { ArrowIcon } from "./icons";
 import { ItemArt } from "./ItemArt";
 
@@ -22,6 +23,7 @@ function splitDuration(ms: number): { hours: string; minutes: string; seconds: s
 
 export function DealBand({ items }: { items: Product[] }) {
   const [remaining, setRemaining] = useState(() => msUntilMidnight());
+  const { t, locale, money } = useI18n();
 
   useEffect(() => {
     const timer = window.setInterval(() => setRemaining(msUntilMidnight()), 1000);
@@ -37,21 +39,21 @@ export function DealBand({ items }: { items: Product[] }) {
     <section className="deal-band reveal" id="deals" aria-labelledby="deals-title">
       <div className="deal-head">
         <div>
-          <p className="deal-kicker">Today only</p>
-          <h2 id="deals-title">Shelf offers</h2>
+          <p className="deal-kicker">{t("Today only")}</p>
+          <h2 id="deals-title">{t("Shelf offers")}</h2>
         </div>
-        <div className="countdown" role="timer" aria-label="Time left on today's offers">
+        <div className="countdown" role="timer" aria-label={t("Time left on today's offers")}>
           <span className="countdown-cell">
             <span className="countdown-value mono">{clock.hours}</span>
-            <span className="countdown-label">hrs</span>
+            <span className="countdown-label">{t("hrs")}</span>
           </span>
           <span className="countdown-cell">
             <span className="countdown-value mono">{clock.minutes}</span>
-            <span className="countdown-label">min</span>
+            <span className="countdown-label">{t("min")}</span>
           </span>
           <span className="countdown-cell">
             <span className="countdown-value mono">{clock.seconds}</span>
-            <span className="countdown-label">sec</span>
+            <span className="countdown-label">{t("sec")}</span>
           </span>
         </div>
       </div>
@@ -67,11 +69,11 @@ export function DealBand({ items }: { items: Product[] }) {
               <div className="deal-body">
                 <p className="deal-off mono">-{off}%</p>
                 <h3>
-                  <Link to={`/product/${item.slug}`}>{item.name}</Link>
+                  <Link to={`/product/${item.slug}`}>{itemText(item.slug, locale, item).name}</Link>
                 </h3>
                 <p className="deal-price mono">
-                  {formatMoney(item.price, item.currency)}
-                  <span className="price-was">{formatMoney(was, item.currency)}</span>
+                  {money(item.price)}
+                  <span className="price-was">{money(was)}</span>
                 </p>
               </div>
             </li>
@@ -79,7 +81,7 @@ export function DealBand({ items }: { items: Product[] }) {
         })}
       </ul>
       <Link className="deal-more" to="/#shop">
-        All offers <ArrowIcon size={16} />
+        {t("All offers")} <ArrowIcon size={16} />
       </Link>
     </section>
   );

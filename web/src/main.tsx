@@ -5,6 +5,7 @@ import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { I18nProvider } from "./i18n";
 import "./index.css";
 
 // GitHub Pages serves static files only, so the demo build uses hash routing.
@@ -12,14 +13,16 @@ const Router = import.meta.env.VITE_DEMO === "1" ? HashRouter : BrowserRouter;
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <Router>
-      <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <App />
-          </WishlistProvider>
-        </CartProvider>
-      </AuthProvider>
-    </Router>
+    <I18nProvider>
+      <Router>
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <App />
+            </WishlistProvider>
+          </CartProvider>
+        </AuthProvider>
+      </Router>
+    </I18nProvider>
   </React.StrictMode>,
 );
