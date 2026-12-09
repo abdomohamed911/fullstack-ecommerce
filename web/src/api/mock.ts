@@ -10,6 +10,7 @@ import { CATALOGUE } from "../data/catalogue";
 import { ApiError } from "./client";
 import type {
   AuthUser,
+  CartDto,
   ListParams,
   Order,
   Product,
@@ -78,7 +79,6 @@ function writeStored(key: string, value: unknown): void {
   }
 }
 
-/** Each call returns an independent shop: its own catalogue copy, orders and user. */
 export function createMockApi(): StoreApi {
   const catalogue = buildCatalogue();
   const orders: Order[] = readStored<Order[]>(ORDERS_KEY) ?? [];
@@ -87,6 +87,35 @@ export function createMockApi(): StoreApi {
   function requireUser(): AuthUser {
     if (!currentUser) throw new ApiError(401, "unauthorized", "Sign in to continue.");
     return currentUser;
+  }
+
+  let cartLines: { key: string; productId: string; quantity: number; variant?: string }[] = [];
+
+  function cartSnapshot(): CartDto {
+    const items = cartLines.flatMap((line) => {
+      const product = catalogue.find((item) => item._id === line.productId);
+      if (!product) return [];
+      return [
+        {
+          productId: product._id,
+          slug: product.slug,
+          name: product.name,
+          imageUrl: product.imageUrl,
+          unitPrice: product.price,
+          quantity: line.quantity,
+          lineTotal: Math.round(product.price * line.quantity * 100) / 100,
+          stock: product.stock,
+          currency: product.currency,
+          colour: line.variant,
+        },
+      ];
+    });
+    return {
+      items,
+      count: items.reduce((sum, item) => sum + item.quantity, 0),
+      total: Math.round(items.reduce((sum, item) => sum + item.lineTotal, 0) * 100) / 100,
+      currency: "USD",
+    };
   }
 
   return {
@@ -203,5 +232,47 @@ export function createMockApi(): StoreApi {
       requireUser();
       return { orders };
     },
+
+    async getCart(): Promise<CartDto> {
+      requireUser();
+      return cartSnapshot();
+    },
+
+    async addToCart(productId: string, quantity: number, variant?: string): Promise<CartDto> {
+      requireUser();
+      const product = catalogue.find((item) => item._id === productId);
+      if (!product) throw new ApiError(404, "unknown_product", "That piece is no longer in the catalogue");
+      const key = `${productId}::${variant ?? ""}`;
+      const existing = cartLines.find((line) => line.key === key);
+      const next = (existing?.quantity ?? 0) + quantity;
+      if (next > product.stock) {
+        throw new ApiError(409, "insufficient_stock", `Only ${product.stock} left of ${product.name}`);
+      }
+      if (existing) existing.quantity = next;
+      else cartLines.push({ key, productId, quantity, variant });
+      return cartSnapshot();
+    },
+
+    async setCartQuantity(productId: string, quantity: number): Promise<CartDto> {
+      requireUser();
+      const line = cartLines.find((entry) => entry.productId === productId);
+      if (!line) throw new ApiError(404, "not_in_cart", "That piece is not in the cart");
+      if (quantity === 0) cartLines = cartLines.filter((entry) => entry !== line);
+      else line.quantity = quantity;
+      return cartSnapshot();
+    },
+
+    async removeFromCart(productId: string): Promise<CartDto> {
+      requireUser();
+      cartLines = cartLines.filter((entry) => entry.productId !== productId);
+      return cartSnapshot();
+    },
+
+    async clearCart(): Promise<CartDto> {
+      requireUser();
+      cartLines = [];
+      return cartSnapshot();
+    },
   };
 }
+

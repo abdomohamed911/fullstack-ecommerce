@@ -4,7 +4,7 @@ import { api, type Order, type ShippingAddress } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { itemName, useDocTitle, useI18n } from "../i18n";
 
-/** Test values only: the demo is public and has no server, so nothing real should be typed here. */
+/** Test values only: no payment is taken and nothing ships, so nothing real should be typed here. */
 const demoAddress: ShippingAddress = {
   line1: "1 Example Street",
   city: "Testville",

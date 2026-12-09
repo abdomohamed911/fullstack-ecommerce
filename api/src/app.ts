@@ -5,6 +5,7 @@ import type { Cache } from "./cache";
 import { isDatabaseReady } from "./db";
 import { asyncHandler, errorHandler, notFound } from "./middleware/errorHandler";
 import { authRouter } from "./routes/auth";
+import { cartRouter } from "./routes/cart";
 import { ordersRouter } from "./routes/orders";
 import { productsRouter } from "./routes/products";
 
@@ -55,6 +56,7 @@ export function createApp(options: AppOptions): Express {
       cacheTtlSeconds: options.cacheTtlSeconds,
     }),
   );
+  app.use("/api/cart", cartRouter({ jwtSecret: options.jwtSecret }));
   app.use("/api/orders", ordersRouter({ cache: options.cache, jwtSecret: options.jwtSecret }));
 
   app.use(notFound);
