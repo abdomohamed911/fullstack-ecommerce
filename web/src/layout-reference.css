@@ -1,0 +1,367 @@
+/* ---------------------------------------------------------------------------
+   Layout layer: the page skeleton measured off the reference shop on
+   2026-12-10 (see notes/gymshark-reference.md). Container, section rhythm,
+   type scale, card ratios and gutters live here so every section shares them.
+   Brand stays monochrome: black tiles, white ground, no tinted bands.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --ref-gutter: 40px;
+  --ref-section: 80px;
+  --ref-tile-gap: 4px;
+  --ref-card-ratio: 4 / 5;
+  --ref-head-size: 1.25rem; /* 20px */
+  --ref-body-size: 0.875rem; /* 14px */
+}
+
+/* Container: full width minus the gutter, capped at the reference width. */
+/* The page shell carries the gutter, the same way the reference does: a
+   full-width shell with 40px sides at desktop and 16px on a phone. */
+.app {
+  max-width: none;
+  padding-left: var(--ref-gutter);
+  padding-right: var(--ref-gutter);
+  padding-bottom: 0;
+}
+
+main {
+  padding-top: 0;
+}
+
+.band,
+.rail,
+.category-strip,
+.listing,
+.banner-pair,
+.trust-strip {
+  width: 100%;
+  max-width: 1345px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Section rhythm: one flat 80px between sections, no per-section padding. */
+.band,
+.rail,
+.category-strip,
+.listing,
+.banner-pair,
+.trust-strip {
+  margin-top: 0;
+  margin-bottom: var(--ref-section);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.band,
+.band-tint,
+.band-tight {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Section head: reference uses 20px/500 for tile rows, 14px/400 for carousels. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.section-head h2,
+.category-strip .section-head h2,
+.testimonials .section-head h2,
+.deal-band .section-head h2 {
+  font-size: var(--ref-head-size);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 0.94;
+  margin: 0;
+}
+
+.rail .section-head h2 {
+  font-size: var(--ref-body-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.section-head a,
+.section-note,
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Carousels: 4 across plus a peek, 4px gutters, 4:5 media. */
+.rail-track {
+  grid-auto-columns: calc((100% - (var(--ref-tile-gap) * 3.2)) / 4.2);
+  gap: var(--ref-tile-gap);
+}
+
+.rail-item .card-media,
+.card .card-media,
+.listing .card-media {
+  aspect-ratio: var(--ref-card-ratio);
+}
+
+.card {
+  font-size: var(--ref-body-size);
+}
+
+/* Hero: the reference holds a 2.83:1 letterbox at desktop and a tall
+   0.75 portrait block on a phone, which sets the page's opening weight. */
+.hero-carousel,
+.hero-slide {
+  aspect-ratio: 2.83 / 1;
+  min-height: 0;
+}
+
+.hero-slide-copy {
+  padding: 40px;
+  align-content: end;
+}
+
+.deal-band {
+  max-width: 1345px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Every section heading sits on the reference's 20px/500 uppercase. */
+.band h2,
+.deal-band h2,
+.category-strip h2,
+.testimonials h2,
+.listing h2 {
+  font-size: var(--ref-head-size);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.rail h2 {
+  font-size: var(--ref-body-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+/* Tile grids: categories, offers, testimonials. 4 columns, 4px gutters. */
+.shelf-grid,
+.deal-grid,
+.testimonial-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ref-tile-gap);
+}
+
+.category-strip {
+  display: block;
+}
+
+.shelf-grid > li {
+  aspect-ratio: 5 / 8;
+  min-width: 0;
+}
+
+.shelf-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  aspect-ratio: 5 / 8;
+  padding: 20px;
+  background: #111112;
+  border: 0;
+  border-radius: 0;
+  color: #f6f3ec;
+}
+
+.shelf-card:hover {
+  transform: none;
+  background: #1b1b1d;
+  border: 0;
+}
+
+.shelf-card .shelf-icon {
+  color: #f6f3ec;
+  opacity: 0.7;
+}
+
+.shelf-card .shelf-name {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f6f3ec;
+}
+
+.shelf-card .shelf-blurb {
+  font-size: 0.8125rem;
+  color: rgba(246, 243, 236, 0.7);
+}
+
+.testimonial {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px;
+  background: var(--paper);
+}
+
+/* Two-up banner: 2 columns, 5px gutter, 4:3 media. */
+.banner-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.banner-pair .banner {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #111112;
+  color: #f6f3ec;
+}
+
+.banner-pair .banner .stage,
+.banner-pair .banner .banner-media {
+  position: absolute;
+  inset: 0;
+}
+
+.banner-pair .banner-copy {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: 6px;
+}
+
+.banner-pair .banner-copy strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.banner-pair .banner-copy span {
+  font-size: var(--ref-body-size);
+  color: rgba(246, 243, 236, 0.78);
+}
+
+/* Product grid on the listing: 4 columns, 4px across, 24px down, 4:5 media. */
+.listing .product-grid,
+.listing ul.products {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px var(--ref-tile-gap);
+}
+
+/* Trust strip: a slim row under the hero, not a card band. */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.trust-strip li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.trust-strip span {
+  display: grid;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.trust-strip strong {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --ref-gutter: 16px;
+    --ref-section: 80px;
+    --ref-head-size: 1.128rem; /* 18px */
+  }
+
+  .band,
+  .rail,
+  .category-strip,
+  .listing,
+  .banner-pair,
+  .trust-strip {
+    width: 100%;
+  }
+
+  .rail-track {
+    grid-auto-columns: 62%;
+  }
+
+  .shelf-grid,
+  .deal-grid,
+  .testimonial-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+  }
+
+  .banner-pair {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .listing .product-grid,
+  .listing ul.products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 4px;
+  }
+
+  .trust-strip {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .banner-pair .banner-copy strong {
+    font-size: 1.25rem;
+  }
+
+  .hero-carousel,
+  .hero-slide {
+    aspect-ratio: 358 / 477;
+  }
+
+  .hero-slide-copy {
+    padding: 20px;
+  }
+}
