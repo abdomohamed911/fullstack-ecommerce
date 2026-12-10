@@ -4243,6 +4243,12 @@ header .masthead .wordmark {
   }
 }
 
+@media (max-width: 344px) {
+  header .masthead .wordmark {
+    font-size: 0.72rem;
+  }
+}
+
 html[lang="ar"] {
   --serif: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
   --sans: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
@@ -4617,12 +4623,35 @@ html[dir="rtl"] .step-dot {
 /* Very narrow: the wordmark tightens so it still clears the icons. */
 @media (max-width: 480px) {
   .masthead {
-    padding: 0 6px;
+    padding: 0 4px;
     gap: 0;
   }
 
+  /* Narrower icon buttons so the wordmark keeps its full width and never
+     has to shrink into something unreadable. */
+  .head-menu,
+  .head-search-toggle {
+    width: 38px;
+  }
+
+  .masthead-actions {
+    gap: 0;
+  }
+
+  .masthead-actions .head-action,
+  .masthead-actions .head-action-saved {
+    width: 34px;
+    min-width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .head-search-toggle {
+    min-width: 36px;
+  }
+
   .masthead .wordmark {
-    font-size: 0.62rem;
+    font-size: 0.78rem;
     letter-spacing: 0;
   }
 }
