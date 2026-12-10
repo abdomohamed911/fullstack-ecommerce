@@ -1292,3 +1292,237 @@ main {
   min-height: 0;
   overflow: hidden;
 }
+
+/* ============================================================
+   Phone pass (<= 700px): every section stacks, nothing overlaps,
+   one card-and-peek rail, art fills its tile.
+   ============================================================ */
+@media (max-width: 700px) {
+  :root {
+    --ref-gutter: 16px;
+    --ref-section: 48px;
+  }
+
+  /* --- hero: art block, then the copy in normal flow, badge first --- */
+  .hero-carousel {
+    padding: 0;
+  }
+
+  .hs-slide {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-rows: auto auto;
+  }
+
+  .hs-art {
+    position: relative;
+    inset: auto;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    height: 58vw;
+    max-height: 300px;
+    min-height: 190px;
+  }
+
+  .hs-copy {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 20px 18px 24px;
+    background: #0c0c0d;
+  }
+
+  .hs-copy .hero-offer-badge {
+    position: static;
+    order: -1;
+    justify-self: start;
+    margin: 0 0 2px;
+  }
+
+  .hs-copy .hero-title {
+    font-size: clamp(1.7rem, 7.6vw, 2.1rem);
+    max-width: 22ch;
+  }
+
+  .hs-copy .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .hs-copy .hero-cta-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-carousel .hero-arrow.is-left {
+    right: 58px !important;
+  }
+
+  .hero-dots {
+    padding: 10px 0 0;
+  }
+
+  /* --- product rail: two cards and a peek, nothing squeezed --- */
+  .rail {
+    padding: 0 16px;
+  }
+
+  .rail-track {
+    grid-auto-columns: calc((100% - 10px) / 2.15);
+    gap: 10px;
+  }
+
+  .rail-item .card-name,
+  .card .card-name {
+    font-size: 13px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-body {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+  }
+
+  .card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .card-buy {
+    margin-top: 2px;
+    width: 100%;
+  }
+
+  .rail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    row-gap: 6px;
+  }
+
+  .rail-buttons {
+    flex: 0 0 auto;
+  }
+
+  /* --- two-up: the art fills the tile, copy sits under it --- */
+  .two-up {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .two-up-tile {
+    grid-template-rows: minmax(150px, 46vw) auto;
+  }
+
+  .two-up-art {
+    padding: 10px 10px 0;
+  }
+
+  .two-up-art .item-art,
+  .two-up-art img,
+  .two-up-art canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .two-up-copy {
+    padding: 14px 18px 18px;
+    gap: 6px;
+  }
+
+  .two-up-title {
+    font-size: 19px;
+  }
+
+  /* --- deal band: a thumbnail beside its copy, never under it --- */
+  .deal-band {
+    padding: 0 16px;
+  }
+
+  .deal-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .deal-item .card-media,
+  .deal-item .deal-media,
+  .deal-item .item-art,
+  .deal-item img {
+    position: static;
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+  }
+
+  .deal-body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .deal-body h3,
+  .deal-body .deal-name {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  /* --- testimonials: one column, full width --- */
+  .testimonial-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .testimonial {
+    padding: 16px;
+  }
+
+  /* --- category tiles: two across, still square-ish --- */
+  .shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* --- consistent vertical rhythm --- */
+  .band,
+  .category-strip,
+  .listing,
+  .newsletter {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .rail {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .two-up,
+  .deal-band {
+    padding-top: 8px;
+    padding-bottom: 28px;
+  }
+
+  .section-head {
+    margin-bottom: 12px;
+  }
+}
