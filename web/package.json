@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "build:demo": "VITE_DEMO=1 vite build --base=./ --outDir=../docs --emptyOutDir",
+    "build:demo": "VITE_DEMO=1 vite build --base=./ --outDir=../docs --emptyOutDir && node scripts/stamp-build.mjs",
     "test": "vitest run"
   },
   "dependencies": {

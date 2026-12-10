@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f1e8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.svg" />
     <meta name="apple-mobile-web-app-title" content="Ironmonger" />
@@ -12,10 +13,36 @@
       content="Ironmonger: a small shop for kitchen, desk and outdoor goods, built with React, TypeScript and a documented Express API."
     />
     <title>Ironmonger</title>
-    <script type="module" crossorigin src="./assets/index-SyfBQr4F.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D0YdWbvi.css">
+    <script type="module" crossorigin src="./assets/index-BBTVb6m_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ben0ZX_t.css">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // GitHub Pages caches this shell for ten minutes and gives no way to set
+      // headers, so a phone can keep pointing at an old bundle after a deploy.
+      // The build stamps itself with an id; if the published id has moved on,
+      // reload once at a cache-busted URL instead of serving the old build.
+      (function () {
+        var BUILD = "mxhe7u0y";
+        if (BUILD.indexOf("__BUILD") === 0) return;
+        try {
+          fetch(new URL("version.json", location.href).href + "?t=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (v) {
+              if (!v || !v.build || v.build === BUILD) return;
+              var seen = "ironmonger-build-" + v.build;
+              try {
+                if (sessionStorage.getItem(seen)) return;
+                sessionStorage.setItem(seen, "1");
+              } catch (e) {}
+              var u = new URL(location.href);
+              u.searchParams.set("v", v.build);
+              location.replace(u.toString());
+            })
+            .catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>
