@@ -32,7 +32,11 @@ const SORTS = [
 ];
 
 export function CategoryPage() {
-  const { category = "Kitchen" } = useParams();
+  const { category: rawCategory = "Kitchen" } = useParams();
+  // A shelf link may arrive in any case; match it to the canonical name so
+  // /shelf/kitchen and /shelf/Kitchen open the same shelf.
+  const category =
+    SHELVES.find((shelf) => shelf.toLowerCase() === rawCategory.toLowerCase()) ?? rawCategory;
   const { t, locale, money } = useI18n();
   const [items, setItems] = useState<Product[]>([]);
   const [band, setBand] = useState("all");
