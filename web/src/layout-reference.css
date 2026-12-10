@@ -1543,3 +1543,14 @@ main {
     margin-bottom: 12px;
   }
 }
+
+/* Below the widest desktop the copy column is too narrow for the offer badge
+   to float over the headline, so it takes its own line above the eyebrow. */
+@media (max-width: 1200px) {
+  .hs-copy .hero-offer-badge {
+    position: static;
+    order: -1;
+    width: max-content;
+    margin: 0 0 6px;
+  }
+}
