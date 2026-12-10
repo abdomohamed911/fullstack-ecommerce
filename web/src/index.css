@@ -5002,3 +5002,154 @@ html[dir="rtl"] .step-dot {
     gap: 16px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Design pass. One type scale, no decorative rules, even section rhythm.
+   Separation comes from space and from the art. A border survives only where
+   it is the control itself: an input, a button, a filter chip, a size.
+--------------------------------------------------------------------------- */
+:root {
+  --section-y: clamp(44px, 5.5vw, 80px);
+  --fs-display: clamp(1.9rem, 4.4vw, 3.1rem);
+  --fs-section: clamp(1.2rem, 2vw, 1.5rem);
+  --fs-card: 0.9375rem;
+  --fs-body: 0.9375rem;
+  --fs-meta: 0.75rem;
+}
+
+/* No boxes around things that are not controls. */
+.card,
+.shelf-card,
+.band,
+.band-tint,
+.hero-stage,
+.stage,
+.trust-strip li,
+.foot-card,
+.card-flag-badge,
+.card-flag,
+.stage-flag,
+.tags li,
+.footer-socials a,
+.foot-social,
+.pay-mark,
+.app-badge,
+.hero-slide-art {
+  border: 0;
+}
+.card:hover,
+.shelf-card:hover,
+.foot-card:hover {
+  border: 0;
+  box-shadow: none;
+}
+
+/* No hairlines standing in for space. */
+.section-head,
+.card-art,
+.trust-row,
+.trust-strip,
+.demo-strip,
+.foot-about,
+.foot-accordions,
+.foot-cards,
+.foot-meta,
+.footer-mid,
+.footer-base,
+.site-footer,
+.foot-acc,
+.hero-slide-art {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+/* One type scale, used everywhere. */
+h1,
+.hero h1,
+.hero-slide h1,
+.display {
+  font-size: var(--fs-display);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  font-weight: 600;
+}
+h2,
+.section-head h2,
+.rail .section-head h2,
+.category-strip .section-head h2 {
+  font-size: var(--fs-section);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  font-weight: 600;
+}
+h3,
+h4,
+.card-title,
+.card h3,
+.shelf-card h3,
+.foot-card h3,
+.rail h3 {
+  font-size: var(--fs-card);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+p,
+.card p,
+.section-head p {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.eyebrow,
+.meta,
+.card-meta,
+.price-note,
+.stage-flag,
+.card-flag-badge,
+.foot-meta {
+  font-size: var(--fs-meta);
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* Even rhythm down the page. */
+main > section,
+main > .band,
+main > .rail,
+main > .category-strip {
+  padding-block: var(--section-y);
+}
+.section-head {
+  margin-bottom: var(--space-5);
+  padding-bottom: 0;
+}
+
+/* The art fills its frame instead of floating in a void. */
+.hero-slide-art img,
+.hero-slide-art svg,
+.hero-slide-art canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The black bands hold the art at a useful size at phone widths. */
+@media (max-width: 620px) {
+  .hero-slide {
+    min-height: 0;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+  }
+  .hero-slide-art {
+    aspect-ratio: 5 / 4;
+    margin-top: var(--space-5);
+  }
+  .hero-slide-art svg,
+  .hero-slide-art img,
+  .hero-slide-art canvas {
+    width: 120%;
+    height: 120%;
+    margin: -10%;
+  }
+}

@@ -183,7 +183,7 @@ export function Home() {
           <h2 id="editorial-title">{t("One pan, seasoned for a lifetime")}</h2>
           <p>
             {t(
-              "The No. 4 is cast in one piece, machined flat and seasoned with flaxseed oil before it leaves the bench. It takes a sear at 250°C, goes straight into the oven, and gets better every time you wash it.",
+              "Cast in one piece, seasoned with flaxseed oil, and better every time you use it.",
             )}
           </p>
           <dl className="editorial-facts">
@@ -213,7 +213,7 @@ export function Home() {
           <h2 id="story-title">{t("Made to be mended")}</h2>
           <p>
             {t(
-              "Every piece is built around a repair: a handle that unscrews, a seam that can be restitched, a blade that can be ground back. Send anything back and it comes home fixed, free, for as long as you own it.",
+              "A handle that unscrews, a seam that restitches, a blade that grinds back. Send it in and it comes home fixed.",
             )}
           </p>
           <Link className="btn" to="/product/carbon-steel-chef-knife">
