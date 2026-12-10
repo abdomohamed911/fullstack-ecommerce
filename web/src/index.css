@@ -1257,8 +1257,13 @@ select:hover {
 @media (max-width: 900px) {
   .hero,
   .product-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
+  }
+
+  .product-media,
+  .product-info {
+    min-width: 0;
   }
 
   .hero {
@@ -4226,14 +4231,14 @@ header .masthead .wordmark {
 
 @media (max-width: 480px) {
   header .masthead .wordmark {
-    font-size: 0.62rem;
-    letter-spacing: 0;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
   }
 }
 
 @media (max-width: 380px) {
   header .masthead .wordmark {
-    font-size: 0.5rem;
+    font-size: 0.78rem;
     letter-spacing: 0;
   }
 }
