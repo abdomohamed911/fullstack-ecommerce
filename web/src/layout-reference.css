@@ -1321,9 +1321,9 @@ main {
     right: auto;
     top: auto;
     bottom: auto;
-    height: 58vw;
-    max-height: 300px;
-    min-height: 190px;
+    height: 84vw;
+    max-height: 360px;
+    min-height: 250px;
   }
 
   .hs-copy {
@@ -1427,7 +1427,7 @@ main {
   }
 
   .two-up-tile {
-    grid-template-rows: minmax(150px, 46vw) auto;
+    grid-template-rows: minmax(190px, 58vw) auto;
   }
 
   .two-up-art {
@@ -1440,6 +1440,7 @@ main {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transform: scale(1.35);
   }
 
   .two-up-copy {
